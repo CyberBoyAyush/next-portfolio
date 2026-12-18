@@ -4,7 +4,6 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Terminal, Mail, Send, ArrowRight, MessageSquare, RotateCcw, Phone, Calendar } from 'lucide-react';
 import { getCalApi } from "@calcom/embed-react";
-import '../styles/terminal.css';
 import SectionHeading from './section-heading';
 import { useThemeSafe } from './theme-provider';
 
@@ -439,16 +438,8 @@ Please fill in all fields before sending.`;
   }, []);
 
   return (
-    <section id="contact" ref={sectionRef} className="py-20 relative overflow-hidden">
-      {/* Background */}
-      <div className={`absolute inset-0 -z-10 transition-colors duration-300 ${isLight ? 'bg-[#fafafa]' : 'bg-[#0D1117]'}`}>
-        <div className={`absolute top-1/4 right-1/4 w-1/2 h-1/2 bg-gradient-radial opacity-50 blur-[100px] ${isLight ? 'from-gray-200/30 to-transparent' : 'from-gray-800/20 to-transparent'}`} />
-      </div>
-
-      {/* Grid background */}
-      <div className={`absolute inset-0 -z-10 bg-[length:40px_40px] md:bg-[length:50px_50px] ${isLight ? '[background-image:linear-gradient(rgba(0,0,0,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.03)_1px,transparent_1px)]' : '[background-image:linear-gradient(rgba(255,255,255,.01)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.01)_1px,transparent_1px)]'}`} />
-
-      <div className="container mx-auto px-4 max-w-6xl">
+    <section id="contact" ref={sectionRef} className="wrap chapter terminal-contact">
+      <div>
         <SectionHeading
           subtitle="Get In Touch"
           title={isSimpleMode ? "Contact Form" : "Terminal Contact"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 export type Audience = "founder" | "engineer";
@@ -67,6 +67,7 @@ function getInitialAudience(): Audience {
 export function AudienceProvider({ children }: { children: React.ReactNode }) {
   const [audience, setAudienceState] = useState<Audience>("founder");
   const [mounted, setMounted] = useState(false);
+  const initialSync = useRef(true);
   const router = useRouter();
 
   useEffect(() => {
@@ -86,6 +87,8 @@ export function AudienceProvider({ children }: { children: React.ReactNode }) {
     // router.navigate (instead of window.history.replaceState) keeps
     // TanStack Router's search state and Route.useSearch() in sync.
     const pathname = router.state.location.pathname;
+    const preserveHash = initialSync.current;
+    initialSync.current = false;
     if (pathname !== "/" && pathname !== "") return;
 
     void router
@@ -99,6 +102,7 @@ export function AudienceProvider({ children }: { children: React.ReactNode }) {
           }
           return next;
         }) as never,
+        hash: preserveHash ? true : undefined,
         replace: true,
       })
       .catch(() => {

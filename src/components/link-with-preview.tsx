@@ -315,48 +315,6 @@ export function LinkWithPreview({
                 </div>
               </div>
 
-              <style>{`
-                .link-preview-card__inner {
-                  background: rgba(15, 15, 18, 0.78);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                  box-shadow:
-                    0 1px 0 rgba(255, 255, 255, 0.04) inset,
-                    0 12px 32px -8px rgba(0, 0, 0, 0.55),
-                    0 4px 12px -4px rgba(0, 0, 0, 0.35);
-                  color: #e5e7eb;
-                }
-                .link-preview-card__favicon {
-                  background: rgba(255, 255, 255, 0.06);
-                  border: 1px solid rgba(255, 255, 255, 0.08);
-                  color: #e5e7eb;
-                }
-                .link-preview-card__domain {
-                  color: #f3f4f6;
-                }
-                .link-preview-card__url {
-                  color: #9ca3af;
-                }
-                [data-theme="light"] .link-preview-card__inner {
-                  background: rgba(255, 255, 255, 0.88);
-                  border: 1px solid rgba(15, 23, 42, 0.08);
-                  box-shadow:
-                    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-                    0 12px 32px -8px rgba(15, 23, 42, 0.18),
-                    0 4px 12px -4px rgba(15, 23, 42, 0.1);
-                  color: #1f2937;
-                }
-                [data-theme="light"] .link-preview-card__favicon {
-                  background: rgba(15, 23, 42, 0.04);
-                  border: 1px solid rgba(15, 23, 42, 0.06);
-                  color: #1f2937;
-                }
-                [data-theme="light"] .link-preview-card__domain {
-                  color: #111827;
-                }
-                [data-theme="light"] .link-preview-card__url {
-                  color: #6b7280;
-                }
-              `}</style>
             </motion.div>
           </AnimatePresence>,
           document.body,

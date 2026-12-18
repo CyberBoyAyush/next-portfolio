@@ -13,33 +13,24 @@ import BlogContent, { BlogProvider, BlogFontWrapper, BlogFloatingControls } from
 import BlogShareButton from '@/components/blog-share-button';
 import BlogEngagementSection from '@/components/blog-engagement-section';
 import TableOfContents from '@/components/table-of-contents';
-import BlogNavbar from '@/components/blog-navbar';
+import { blogCover, PostLink } from '@/components/blogs-client';
 import {
   BlogPageWrapper,
   BlogHeader,
   BlogBackButton,
   BlogRelatedSection,
-  BlogRelatedCard,
   BlogFooterSection,
   BlogCoverImage,
   BlogMobileBottomBar,
 } from '@/components/blog-page-wrapper';
-import blogContentCss from '@/styles/blog-content.css?url';
-import highlightCss from 'highlight.js/styles/github-dark.css?url';
+import '@/styles/blog-content.css';
 
 export const Route = createFileRoute('/blogs/$slug')({
   loader: ({ params }) => {
     if (!params.slug) throw notFound();
     return getBlogPageDataServer({ data: { slug: params.slug } });
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) return { links: [{ rel: 'stylesheet', href: blogContentCss }, { rel: 'stylesheet', href: highlightCss }] };
-    const head = blogHead(loaderData.blog);
-    return {
-      ...head,
-      links: [...head.links, { rel: 'stylesheet', href: blogContentCss }, { rel: 'stylesheet', href: highlightCss }],
-    };
-  },
+  head: ({ loaderData }) => loaderData ? blogHead(loaderData.blog) : {},
   component: BlogPost,
 });
 
@@ -82,14 +73,12 @@ function BlogPost() {
 
   return (
     <BlogProvider>
-      <style>{`body > header, body > div > header { display: none !important; } #main-mobile-nav { display: none !important; }`}</style>
-      <BlogNavbar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <BlogPageWrapper>
-        <article className="py-8 md:py-16">
+        <article className="py-8 md:py-12">
           <BlogFontWrapper>
-            <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
+            <div className="wrap">
               <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
                 <BlogBackButton href="/blogs" />
                 <div className="hidden sm:block">
@@ -101,18 +90,18 @@ function BlogPost() {
               </div>
 
               <BlogMobileBottomBar />
-              {frontmatter.imageUrl && <BlogCoverImage src={frontmatter.imageUrl} alt={frontmatter.title} />}
               <BlogHeader title={frontmatter.title} description={frontmatter.description} date={frontmatter.date} readingTime={frontmatter.readingTime} author={frontmatter.author} tags={frontmatter.tags}>
                 <BlogShareButton title={frontmatter.title} />
               </BlogHeader>
+              {frontmatter.imageUrl && <BlogCoverImage src={blogCover(slug, frontmatter.imageUrl)} alt={frontmatter.title} />}
 
               <div id="blog-content-start" className="h-0 w-0" aria-hidden="true" />
               <div className="hidden lg:block">
                 <TableOfContents headings={headings} contentTriggerId="blog-content-start" contentEndId="blog-content-end" />
               </div>
 
-              <div className="xl:ml-20 lg:mr-80 xl:mr-96">
-                <div className="max-w-prose lg:max-w-[65ch] xl:max-w-[70ch]">
+              <div className="lg:mr-80 xl:mr-96">
+                <div className="max-w-[740px] mx-auto">
                   <div className="lg:hidden mb-8">
                     <TableOfContents headings={headings} />
                   </div>
@@ -152,7 +141,7 @@ function BlogPost() {
                 <BlogRelatedSection>
                   <div className="flex flex-col gap-4">
                     {relatedBlogs.map((related) => (
-                      <BlogRelatedCard key={related.slug} href={`/blogs/${related.slug}`} imageUrl={related.frontmatter.imageUrl} title={related.frontmatter.title} description={related.frontmatter.description} date={related.frontmatter.date} readingTime={related.frontmatter.readingTime} tags={related.frontmatter.tags} />
+                      <PostLink key={related.slug} blog={{ slug: related.slug, ...related.frontmatter }} />
                     ))}
                   </div>
                 </BlogRelatedSection>

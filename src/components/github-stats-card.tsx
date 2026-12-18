@@ -10,53 +10,11 @@ import {
   IconExternalLink,
 } from "@tabler/icons-react";
 import Image from "@/components/image";
+import { getContributions, type ContributionDays } from "@/lib/contributions";
+import "./contributions.css";
 import type { GitHubStatsResponse } from "@/routes/api.github-stats";
 
 export const GITHUB_USERNAME = "cyberboyayush";
-
-// Per-audience accent colors. Default is the founder-mode warm orange;
-// engineer mode passes its own palette so the visual language matches the rest
-// of the section (purple/indigo).
-export interface StatsAccent {
-  /** Tailwind class for icons and emphasis text in light mode (e.g. "text-orange-600"). */
-  textLight: string;
-  /** Same in dark mode. */
-  textDark: string;
-  /** Tailwind class for the soft glow blob in light mode. */
-  glowLight: string;
-  /** Tailwind class for the soft glow blob in dark mode. */
-  glowDark: string;
-  /** Tailwind class for tile hover border in light mode. */
-  hoverBorderLight: string;
-  /** Tailwind class for tile hover border in dark mode. */
-  hoverBorderDark: string;
-  /** Hex (no #) used by the ghchart.rshah.org graph in light mode. */
-  graphHexLight: string;
-  /** Hex (no #) used by the ghchart.rshah.org graph in dark mode. */
-  graphHexDark: string;
-}
-
-export const ORANGE_ACCENT: StatsAccent = {
-  textLight: "text-orange-600",
-  textDark: "text-orange-400",
-  glowLight: "bg-orange-100",
-  glowDark: "bg-orange-500/10",
-  hoverBorderLight: "hover:border-orange-300",
-  hoverBorderDark: "hover:border-orange-500/30",
-  graphHexLight: "ea580c",
-  graphHexDark: "f97316",
-};
-
-export const PURPLE_ACCENT: StatsAccent = {
-  textLight: "text-purple-600",
-  textDark: "text-purple-400",
-  glowLight: "bg-purple-100",
-  glowDark: "bg-purple-500/10",
-  hoverBorderLight: "hover:border-purple-300",
-  hoverBorderDark: "hover:border-purple-500/30",
-  graphHexLight: "6366f1",
-  graphHexDark: "8B5CF6",
-};
 
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "#3178C6",
@@ -79,76 +37,56 @@ const LANGUAGE_COLORS: Record<string, string> = {
 };
 
 function langColor(name: string): string {
-  return LANGUAGE_COLORS[name] ?? "#8b8b8b";
+  return LANGUAGE_COLORS[name] ?? "var(--muted)";
 }
 
 interface NumberTileProps {
   icon: React.ReactNode;
   value: string | number;
   label: string;
-  isLight: boolean;
-  accent: StatsAccent;
 }
-const NumberTile = ({ icon, value, label, isLight, accent }: NumberTileProps) => (
-  <div
-    className={`relative overflow-hidden border p-4 sm:p-5 transition-all hover:-translate-y-0.5 ${
-      isLight
-        ? `bg-white border-gray-200 ${accent.hoverBorderLight} hover:shadow-md`
-        : `bg-white/[0.025] border-white/10 ${accent.hoverBorderDark} hover:bg-white/[0.04]`
-    }`}
-  >
-    <div className="flex items-center gap-2 mb-2 opacity-80">
-      <span className={isLight ? accent.textLight : accent.textDark}>{icon}</span>
-      <span className={`text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] ${isLight ? "text-gray-500" : "text-gray-500"}`}>
+const NumberTile = ({ icon, value, label }: NumberTileProps) => (
+  <div className="relative overflow-hidden border border-[var(--line)] bg-[var(--background)] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]">
+    <div className="flex items-center gap-2 mb-2">
+      <span className="text-[var(--accent)]">{icon}</span>
+      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[var(--muted)]">
         {label}
       </span>
     </div>
-    <div className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums ${isLight ? "text-gray-900" : "text-white"}`}>
+    <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums">
       {value}
     </div>
   </div>
 );
 
-const SkeletonTile = ({ isLight }: { isLight: boolean }) => (
-  <div className={`relative overflow-hidden border p-4 sm:p-5 ${isLight ? "bg-white border-gray-200" : "bg-white/[0.025] border-white/10"}`}>
-    <div className={`h-3 w-20 mb-3 animate-pulse ${isLight ? "bg-gray-100" : "bg-white/10"}`} />
-    <div className={`h-7 w-16 animate-pulse ${isLight ? "bg-gray-100" : "bg-white/10"}`} />
+const SkeletonTile = () => (
+  <div className="relative overflow-hidden border p-4 sm:p-5 border-[var(--line)] bg-[var(--background)]">
+    <div className="h-3 w-20 mb-3 animate-pulse bg-[var(--line)]" />
+    <div className="h-7 w-16 animate-pulse bg-[var(--line)]" />
   </div>
 );
 
 interface StatsCardProps {
   stats: GitHubStatsResponse;
-  isLight: boolean;
-  accent?: StatsAccent;
 }
 
-export const GitHubStatsCard = ({ stats, isLight, accent = ORANGE_ACCENT }: StatsCardProps) => {
+export const GitHubStatsCard = ({ stats }: StatsCardProps) => {
   const totalLangCount = stats.topLanguages.reduce((sum, l) => sum + l.count, 0) || 1;
 
   return (
-    <div
-      className={`relative overflow-hidden border ${
-        isLight
-          ? "bg-white border-gray-200 shadow-lg shadow-gray-200/40"
-          : "bg-gradient-to-br from-white/[0.03] to-white/[0.01] border-white/10"
-      }`}
-    >
-      <div
-        className={`pointer-events-none absolute -top-32 -right-32 w-72 h-72 rounded-full blur-3xl opacity-50 ${
-          isLight ? accent.glowLight : accent.glowDark
-        }`}
-      />
+    <div className="relative overflow-hidden border bg-[var(--panel)]">
+      <div className="pointer-events-none absolute -top-32 -right-32 w-72 h-72 rounded-full blur-3xl opacity-10 bg-[var(--accent)]" />
 
       <div className="relative z-10 p-5 sm:p-6 md:p-8">
         {/* Header: avatar + name + handle + link */}
         <div className="flex items-center gap-4 mb-6">
-          <div className={`relative w-12 h-12 sm:w-14 sm:h-14 overflow-hidden rounded-full ring-2 ${isLight ? "ring-gray-200" : "ring-white/15"}`}>
+          <div className="relative w-12 h-12 sm:w-14 sm:h-14 overflow-hidden rounded-full ring-2 ring-[var(--line)]">
             <Image src={stats.avatarUrl} alt={stats.username} fill sizes="56px" className="object-cover" unoptimized />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <IconBrandGithub size={16} stroke={1.8} className={isLight ? "text-gray-700" : "text-gray-200"} />
-              <span className={`text-base sm:text-lg font-bold truncate ${isLight ? "text-gray-900" : "text-white"}`}>
+              <IconBrandGithub size={16} stroke={1.8} className="text-[var(--soft)]" />
+              <span className="text-base sm:text-lg font-bold truncate">
                 {stats.name ?? stats.username}
               </span>
             </div>
@@ -156,35 +94,33 @@ export const GitHubStatsCard = ({ stats, isLight, accent = ORANGE_ACCENT }: Stat
               href={stats.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1 text-[11px] sm:text-xs font-mono transition-colors ${
-                isLight ? `text-gray-500 hover:${accent.textLight}` : `text-gray-400 hover:${accent.textDark}`
-              }`}
+              className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-mono transition-colors text-[var(--muted)] hover:text-[var(--accent)]"
             >
               @{stats.username}
               <IconExternalLink size={11} stroke={2} />
             </a>
           </div>
-          <div className={`hidden sm:block text-right text-[11px] font-mono ${isLight ? "text-gray-400" : "text-gray-600"}`}>
+          <div className="hidden sm:block text-right text-[11px] font-mono text-[var(--muted)]">
             Member since {stats.joinedYear}
           </div>
         </div>
 
         {/* Number tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          <NumberTile icon={<IconStarFilled size={14} />} value={stats.totalStars} label="Total stars" isLight={isLight} accent={accent} />
-          <NumberTile icon={<IconBook size={14} stroke={2} />} value={stats.publicRepos} label="Public repos" isLight={isLight} accent={accent} />
-          <NumberTile icon={<IconUsers size={14} stroke={2} />} value={stats.followers} label="Followers" isLight={isLight} accent={accent} />
-          <NumberTile icon={<IconGitFork size={14} stroke={2} />} value={stats.totalForks} label="Forks earned" isLight={isLight} accent={accent} />
+          <NumberTile icon={<IconStarFilled size={14} />} value={stats.totalStars} label="Total stars" />
+          <NumberTile icon={<IconBook size={14} stroke={2} />} value={stats.publicRepos} label="Public repos" />
+          <NumberTile icon={<IconUsers size={14} stroke={2} />} value={stats.followers} label="Followers" />
+          <NumberTile icon={<IconGitFork size={14} stroke={2} />} value={stats.totalForks} label="Forks earned" />
         </div>
 
         {/* Language breakdown */}
         {stats.topLanguages.length > 0 && (
           <div>
-            <div className={`text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] mb-3 ${isLight ? "text-gray-500" : "text-gray-500"}`}>
+            <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] mb-3 text-[var(--muted)]">
               Top languages across own repos
             </div>
 
-            <div className={`flex h-2 overflow-hidden mb-3 border ${isLight ? "border-gray-200 bg-gray-50" : "border-white/10 bg-white/[0.02]"}`}>
+            <div className="flex h-2 overflow-hidden mb-3 border border-[var(--line)] bg-[var(--background)]">
               {stats.topLanguages.map((lang) => (
                 <div
                   key={lang.language}
@@ -203,8 +139,8 @@ export const GitHubStatsCard = ({ stats, isLight, accent = ORANGE_ACCENT }: Stat
                 return (
                   <div key={lang.language} className="inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: langColor(lang.language) }} />
-                    <span className={`text-[11px] sm:text-xs ${isLight ? "text-gray-600" : "text-gray-300"}`}>{lang.language}</span>
-                    <span className={`text-[10px] sm:text-[11px] font-mono ${isLight ? "text-gray-400" : "text-gray-500"}`}>{pct}%</span>
+                    <span className="text-[11px] sm:text-xs text-[var(--soft)]">{lang.language}</span>
+                    <span className="text-[10px] sm:text-[11px] font-mono text-[var(--muted)]">{pct}%</span>
                   </div>
                 );
               })}
@@ -216,114 +152,120 @@ export const GitHubStatsCard = ({ stats, isLight, accent = ORANGE_ACCENT }: Stat
   );
 };
 
-export const ContributionGraphTile = ({ isLight, accent = ORANGE_ACCENT }: { isLight: boolean; accent?: StatsAccent }) => {
-  const [errored, setErrored] = useState(false);
-  const [loading, setLoading] = useState(true);
+const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+const steps: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
 
-  const color = isLight ? accent.graphHexLight : accent.graphHexDark;
-  const url = `https://ghchart.rshah.org/${color}/${GITHUB_USERNAME}`;
+function dayLabel({ date, count }: ContributionDays[number]) {
+  return `${count} contribution${count === 1 ? "" : "s"} on ${fullDate.format(new Date(date))}`;
+}
+
+function Calendar({ days }: { days: ContributionDays }) {
+  const last = days.length - 1;
+  const [cursor, setCursor] = useState(last);
+  const [active, setActive] = useState<number | null>(null);
+  const offset = new Date(days[0].date).getUTCDay();
+  const weeks = Math.ceil((days.length + offset) / 7);
+  const columns = { gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` };
 
   return (
-    <a
-      href={`https://github.com/${GITHUB_USERNAME}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`group/tile relative overflow-hidden border p-4 sm:p-5 block transition-all hover:-translate-y-0.5 ${
-        isLight
-          ? `bg-white border-gray-200 ${accent.hoverBorderLight} hover:shadow-lg`
-          : `bg-gradient-to-br from-white/[0.025] to-white/[0.005] border-white/10 ${accent.hoverBorderDark}`
-      }`}
-    >
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <IconBrandGithub size={16} stroke={1.8} className={isLight ? accent.textLight : accent.textDark} />
-          <span className={`text-[11px] font-mono uppercase tracking-[0.18em] ${isLight ? "text-gray-500" : "text-gray-500"}`}>
-            Contribution graph · last year
-          </span>
+    <>
+      <div className="contribution-scroll" dir="rtl" tabIndex={-1}>
+        <div className="contribution-year" dir="ltr">
+          <div className="contribution-months" style={columns} aria-hidden="true">
+            {days.map(({ date }, i) => {
+              if (!date.endsWith("-01")) return null;
+              const week = Math.floor((offset + i) / 7);
+              if (week > weeks - 2) return null;
+              return <span key={date} style={{ gridColumn: week + 1 }}>{month.format(new Date(date))}</span>;
+            })}
+          </div>
+          <div className="contribution-days" style={columns} role="group"
+            aria-label="Daily contributions. Use arrow keys to explore, Home for earliest, End for latest.">
+            {days.map((day, i) => (
+              <button
+                key={day.date}
+                type="button"
+                className="contribution-cell"
+                data-level={day.level}
+                data-active={active === i}
+                style={i === 0 ? { gridRow: offset + 1 } : undefined}
+                tabIndex={i === cursor ? 0 : -1}
+                aria-label={dayLabel(day)}
+                onFocus={() => { setCursor(i); setActive(i); }}
+                onBlur={() => setActive(null)}
+                onMouseEnter={() => setActive(i)}
+                onMouseLeave={() => setActive(null)}
+                onClick={() => setActive(i)}
+                onKeyDown={(event) => {
+                  const { key, currentTarget } = event;
+                  if (key === "Escape") return setActive(null);
+                  const next = key === "Home" ? 0 : key === "End" ? last : i + steps[key];
+                  if (!Number.isFinite(next)) return;
+                  event.preventDefault();
+                  const target = currentTarget.parentElement?.children[next];
+                  if (target instanceof HTMLButtonElement) target.focus();
+                }}
+              />
+            ))}
+          </div>
         </div>
-        <span className={`text-[11px] font-mono ${isLight ? "text-gray-400" : "text-gray-600"}`}>
-          github.com/{GITHUB_USERNAME}
+      </div>
+      <div className="contribution-footer">
+        {active === null ? (
+          <span>{fullDate.format(new Date(days[0].date))} – {fullDate.format(new Date(days[last].date))}</span>
+        ) : (
+          <span role="tooltip">{dayLabel(days[active])}</span>
+        )}
+        <span className="contribution-key">
+          Less
+          {[0, 1, 2, 3, 4].map(level => <span key={level} className="contribution-cell" data-level={level} />)}
+          More
         </span>
       </div>
-
-      <div className="relative w-full min-h-[110px] flex items-center justify-center">
-        {loading && !errored && (
-          <div className={`absolute inset-0 flex items-center justify-center ${isLight ? "bg-white/40" : "bg-black/20"} backdrop-blur-sm`}>
-            <div className={`w-6 h-6 border-2 border-t-transparent animate-spin rounded-full ${isLight ? "border-orange-500/30" : "border-orange-500/30"}`} />
-          </div>
-        )}
-        {!errored ? (
-          <Image
-            src={url}
-            alt="GitHub contribution graph"
-            width={1200}
-            height={180}
-            unoptimized
-            className={`w-full h-auto transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`}
-            onLoad={() => setLoading(false)}
-            onError={() => {
-              setErrored(true);
-              setLoading(false);
-            }}
-          />
-        ) : (
-          // Outer is already an anchor; render a span here to avoid nested <a>.
-          <span className={`text-xs sm:text-sm font-mono underline underline-offset-4 ${isLight ? accent.textLight : accent.textDark}`}>
-            View graph on github.com/{GITHUB_USERNAME} →
-          </span>
-        )}
-      </div>
-    </a>
+    </>
   );
-};
+}
 
-export const GitHubStatsLoadingSkeleton = ({ isLight }: { isLight: boolean }) => (
-  <div
-    className={`relative overflow-hidden border p-5 sm:p-6 md:p-8 ${
-      isLight ? "bg-white border-gray-200" : "bg-white/[0.025] border-white/10"
-    }`}
-  >
+export function ContributionGraphTile() {
+  const [days, setDays] = useState<ContributionDays | null>();
+  useEffect(() => {
+    const controller = new AbortController();
+    getContributions({ signal: controller.signal })
+      .then(setDays)
+      .catch(() => { if (!controller.signal.aborted) setDays(null); });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section className="contribution-card" aria-label="GitHub contribution calendar">
+      <div className="contribution-heading">
+        <h3>{days ? `${days.reduce((sum, day) => sum + day.count, 0).toLocaleString("en-US")} contributions in the last year` : "GitHub contributions"}</h3>
+        <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noopener noreferrer">
+          <IconBrandGithub size={16} /> @{GITHUB_USERNAME} <IconExternalLink size={13} />
+        </a>
+      </div>
+      {days ? <Calendar days={days} /> : (
+        <p role="status">{days === undefined ? "Loading contributions…" : "Calendar unavailable. View activity on GitHub using the profile link above."}</p>
+      )}
+    </section>
+  );
+}
+
+export const GitHubStatsLoadingSkeleton = () => (
+  <div className="relative overflow-hidden border p-5 sm:p-6 md:p-8 bg-[var(--panel)]">
     <div className="flex items-center gap-4 mb-6">
-      <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full animate-pulse ${isLight ? "bg-gray-100" : "bg-white/10"}`} />
+      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full animate-pulse bg-[var(--line)]" />
       <div className="flex-1">
-        <div className={`h-4 w-32 mb-2 animate-pulse ${isLight ? "bg-gray-100" : "bg-white/10"}`} />
-        <div className={`h-3 w-24 animate-pulse ${isLight ? "bg-gray-100" : "bg-white/10"}`} />
+        <div className="h-4 w-32 mb-2 animate-pulse bg-[var(--line)]" />
+        <div className="h-3 w-24 animate-pulse bg-[var(--line)]" />
       </div>
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       {[0, 1, 2, 3].map((i) => (
-        <SkeletonTile key={i} isLight={isLight} />
+        <SkeletonTile key={i} />
       ))}
     </div>
-  </div>
-);
-
-interface GitHubStatsErrorFallbackProps {
-  isLight: boolean;
-  accent?: StatsAccent;
-}
-
-export const GitHubStatsErrorFallback = ({ isLight, accent = ORANGE_ACCENT }: GitHubStatsErrorFallbackProps) => (
-  <div
-    className={`relative overflow-hidden border p-6 sm:p-8 text-center ${
-      isLight ? "bg-white border-gray-200" : "bg-white/[0.025] border-white/10"
-    }`}
-  >
-    <IconBrandGithub size={28} stroke={1.6} className={`mx-auto mb-3 ${isLight ? "text-gray-500" : "text-gray-400"}`} />
-    <p className={`text-sm mb-3 ${isLight ? "text-gray-600" : "text-gray-400"}`}>
-      Couldn&apos;t fetch live GitHub stats right now.
-    </p>
-    <a
-      href={`https://github.com/${GITHUB_USERNAME}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1.5 text-sm font-mono underline underline-offset-4 ${
-        isLight ? `${accent.textLight} hover:opacity-80` : `${accent.textDark} hover:opacity-80`
-      }`}
-    >
-      View profile on github.com/{GITHUB_USERNAME}
-      <IconExternalLink size={13} stroke={2} />
-    </a>
   </div>
 );
 

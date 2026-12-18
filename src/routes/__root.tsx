@@ -3,26 +3,25 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { AudienceProvider } from '@/context/audience-provider';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
-import Spotlight from '@/components/spotlight';
+import Link from '@/components/link';
+import { ArrowUpRight } from 'lucide-react';
+import { Mark } from '@/components/print';
+import { MotionConfig } from 'framer-motion';
 import OnekoCat from '@/components/oneko-cat';
 import CappyBot from '@/components/cappy-bot';
 import { rootHead, siteUrl, heroProfileImage } from '@/lib/seo';
-import appCss from '@/styles/globals.css?url';
-import terminalCss from '@/styles/terminal.css?url';
+import { paletteBootstrap, paletteCSS } from '@/lib/palettes';
+import '@/styles/globals.css';
+import { PalettePicker } from '@/components/palette-picker';
 
 export const Route = createRootRoute({
-  head: () => ({
-    ...rootHead(),
-    links: [
-      ...rootHead().links,
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'stylesheet', href: terminalCss },
-    ],
-  }),
+  head: rootHead,
   notFoundComponent: () => (
-    <div className="container mx-auto px-4 py-32 text-center">
-      <h1 className="text-4xl font-bold text-white">Page not found</h1>
-      <p className="mt-4 text-gray-400">The page you are looking for does not exist.</p>
+    <div className="wrap missing enter">
+      <div aria-hidden="true">4<Mark />4</div>
+      <h1>Page not <em>found.</em></h1>
+      <p>The page you are looking for does not exist.</p>
+      <Link href="/" className="pill primary">Back home <ArrowUpRight size={18} /></Link>
     </div>
   ),
   component: RootComponent,
@@ -149,31 +148,34 @@ function RootComponent() {
   };
 
   return (
-    <html lang="en" className="dark !scroll-smooth" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <style dangerouslySetInnerHTML={{ __html: paletteCSS }} />
+        <script dangerouslySetInnerHTML={{ __html: paletteBootstrap }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(professionalServiceJsonLd) }} />
       </head>
       <body
-        className="font-geist antialiased bg-[var(--background)] text-[var(--foreground)] min-h-screen flex flex-col overflow-x-hidden selection:bg-gray-600/30 selection:text-white transition-colors duration-300"
+        className="font-geist antialiased min-h-screen flex flex-col"
         suppressHydrationWarning
       >
         <ThemeProvider>
           <AudienceProvider>
-            <Spotlight />
-            <div className="fixed inset-0 opacity-[0.03] bg-[url('/noise.svg')] pointer-events-none z-[-1]" />
-            <Navbar />
-            <main className="flex-grow relative">
-              <Outlet />
-            </main>
-            <OnekoCat />
-            <CappyBot />
-            <Footer />
+            <MotionConfig reducedMotion="user">
+              <Navbar />
+              <main className="flex-grow relative">
+                <Outlet />
+              </main>
+              <OnekoCat />
+              <CappyBot />
+              <PalettePicker />
+              <Footer />
+            </MotionConfig>
           </AudienceProvider>
         </ThemeProvider>
-        <script defer src="https://stats.ayush-sharma.in/script.js" data-website-id="da6760a3-fa2d-4b1f-85f6-14ed18ebdf92" />
+        <script async src="https://stats.ayush-sharma.in/script.js" data-website-id="da6760a3-fa2d-4b1f-85f6-14ed18ebdf92" />
         <Scripts />
       </body>
     </html>
