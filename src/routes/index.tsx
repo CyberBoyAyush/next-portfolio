@@ -2,11 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getFeaturedBlogsServer } from '@/lib/blog-functions';
 import Hero from '@/components/hero';
 import Skills from '@/components/skills';
-import Portfolio from '@/components/portfolio';
+import ProjectsClient from '@/components/projects-client';
 import Experience from '@/components/experience';
 import CodingStats from '@/components/coding-stats';
 import Contact from '@/components/contact';
-import FeaturedBlogs from '@/components/featured-blogs';
+import BlogsClient from '@/components/blogs-client';
 import FounderHome from '@/components/founder/founder-home';
 import { useAudienceSafe, type Audience } from '@/context/audience-provider';
 
@@ -53,8 +53,8 @@ function Home() {
       <Hero />
       <Skills />
       <Experience />
-      <Portfolio />
-      <FeaturedBlogs blogs={blogs} />
+      <ProjectsClient featured />
+      {blogs.length > 0 && <BlogsClient featured blogs={blogs.slice(0, 2).map(({ slug, frontmatter }) => ({ slug, ...frontmatter }))} />}
       <CodingStats />
       <Contact />
     </>

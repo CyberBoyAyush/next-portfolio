@@ -13,6 +13,8 @@ import { Route as XRouteImport } from './routes/x'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as PalettesRouteImport } from './routes/palettes'
+import { Route as LogosRouteImport } from './routes/logos'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LlmDottxtRouteImport } from './routes/llm[.]txt'
 import { Route as BookRouteImport } from './routes/book'
@@ -47,6 +49,16 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ProjectsRoute = ProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PalettesRoute = PalettesRouteImport.update({
+  id: '/palettes',
+  path: '/palettes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogosRoute = LogosRouteImport.update({
+  id: '/logos',
+  path: '/logos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
@@ -131,6 +143,8 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/llm.txt': typeof LlmDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logos': typeof LogosRoute
+  '/palettes': typeof PalettesRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -152,6 +166,8 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/llm.txt': typeof LlmDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logos': typeof LogosRoute
+  '/palettes': typeof PalettesRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -174,6 +190,8 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/llm.txt': typeof LlmDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logos': typeof LogosRoute
+  '/palettes': typeof PalettesRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -197,6 +215,8 @@ export interface FileRouteTypes {
     | '/book'
     | '/llm.txt'
     | '/llms.txt'
+    | '/logos'
+    | '/palettes'
     | '/projects'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -218,6 +238,8 @@ export interface FileRouteTypes {
     | '/book'
     | '/llm.txt'
     | '/llms.txt'
+    | '/logos'
+    | '/palettes'
     | '/projects'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -239,6 +261,8 @@ export interface FileRouteTypes {
     | '/book'
     | '/llm.txt'
     | '/llms.txt'
+    | '/logos'
+    | '/palettes'
     | '/projects'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -261,6 +285,8 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   LlmDottxtRoute: typeof LlmDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  LogosRoute: typeof LogosRoute
+  PalettesRoute: typeof PalettesRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -301,6 +327,20 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/palettes': {
+      id: '/palettes'
+      path: '/palettes'
+      fullPath: '/palettes'
+      preLoaderRoute: typeof PalettesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logos': {
+      id: '/logos'
+      path: '/logos'
+      fullPath: '/logos'
+      preLoaderRoute: typeof LogosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms.txt': {
@@ -453,6 +493,8 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   LlmDottxtRoute: LlmDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  LogosRoute: LogosRoute,
+  PalettesRoute: PalettesRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

@@ -11,8 +11,8 @@ export const Route = createFileRoute('/blogs')({
 
 function BlogsPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const blogs = Route.useLoaderData();
   if (pathname !== '/blogs') return <Outlet />;
 
-  const blogs = Route.useLoaderData();
   return <BlogsClient blogs={blogs} />;
 }

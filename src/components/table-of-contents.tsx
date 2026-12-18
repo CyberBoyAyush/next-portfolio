@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ChevronDown, ChevronUp, List } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useThemeSafe } from './theme-provider';
 
 interface Heading {
     id: string;
@@ -21,8 +19,6 @@ export default function TableOfContents({ headings, contentTriggerId, contentEnd
     const [activeId, setActiveId] = useState<string>('');
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
-    const themeContext = useThemeSafe();
-    const isLight = themeContext?.theme === 'light';
     
     // Refs to store DOM elements to avoid repeated lookups
     const startElementRef = useRef<HTMLElement | null>(null);
@@ -168,144 +164,41 @@ export default function TableOfContents({ headings, contentTriggerId, contentEnd
         return '';
     };
 
-    // Reset counters for the render pass
-    h2Count = 0;
-    h3Count = 0;
+    const contents = (
+        <ul className="story-index">
+            {headings.map(heading => (
+                <li key={heading.id} style={{ paddingLeft: `${(heading.level - 2) * 14}px` }}>
+                    <a
+                        href={`#${heading.id}`}
+                        onClick={e => handleClick(e, heading.id)}
+                        aria-current={activeId === heading.id ? 'location' : undefined}
+                    >
+                        <span className={heading.level === 3 ? 'italic' : undefined}>
+                            {getNumbering(heading.level)}
+                        </span>
+                        {heading.text}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
 
-    return (
-        <>
-            {/* Mobile Toggle */}
-            <div className="lg:hidden mb-8">
-                <button
-                    onClick={() => setIsMobileOpen(!isMobileOpen)}
-                    className={`w-full flex items-center justify-between p-4 border rounded-lg text-left transition-colors ${
-                        isLight 
-                            ? 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100' 
-                            : 'bg-white/5 border-white/10 text-gray-200 hover:bg-white/10'
-                    }`}
-                >
-                    <div className="flex items-center gap-2">
-                        <List size={18} className={isLight ? 'text-blue-600' : 'text-blue-400'} />
-                        <span className="font-medium font-mono">Table of Contents</span>
-                    </div>
+    if (!contentTriggerId) {
+        return (
+            <nav aria-label="Table of Contents" className="mobile-index">
+                <button onClick={() => setIsMobileOpen(!isMobileOpen)} aria-expanded={isMobileOpen}>
+                    <List size={18} /> Table of Contents
                     {isMobileOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </button>
-
-                {isMobileOpen && (
-                    <nav className={`mt-2 p-4 border rounded-lg animate-in slide-in-from-top-2 ${
-                        isLight 
-                            ? 'bg-white border-gray-200' 
-                            : 'bg-[#0D1117] border-white/10'
-                    }`}>
-                        <ul className="space-y-3">
-                            {headings.map((heading) => {
-                                const number = getNumbering(heading.level);
-                                return (
-                                    <li
-                                        key={heading.id}
-                                        style={{ paddingLeft: `${(heading.level - 2) * 16}px` }}
-                                    >
-                                        <a
-                                            href={`#${heading.id}`}
-                                            onClick={(e) => handleClick(e, heading.id)}
-                                            className={cn(
-                                                "flex items-baseline gap-3 text-sm transition-colors duration-200",
-                                                activeId === heading.id
-                                                    ? isLight ? "text-gray-900 font-medium" : "text-white font-medium"
-                                                    : isLight ? "text-gray-500 hover:text-gray-700" : "text-gray-400 hover:text-gray-200"
-                                            )}
-                                        >
-                                            <span className={cn(
-                                                "font-mono text-xs shrink-0 w-6 text-right",
-                                                heading.level === 3 ? "italic" : "",
-                                                isLight ? "text-gray-400" : "text-gray-500"
-                                            )}>
-                                                {number}
-                                            </span>
-                                            <span>{heading.text}</span>
-                                        </a>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </nav>
-                )}
-            </div>
-
-            {/* Desktop Sidebar - Fixed position, only visible when scrolled to content */}
-            <nav 
-                ref={tocNavRef}
-                className={`hidden lg:block fixed right-8 xl:right-12 2xl:right-16 top-24 w-72 xl:w-80 max-h-[calc(100vh-8rem)] p-4 overflow-y-auto custom-scrollbar transition-all duration-300 z-40 ${
-                    isVisible 
-                        ? 'opacity-100 translate-x-0' 
-                        : 'opacity-0 translate-x-4 pointer-events-none'
-                }`}
-            >
-                <div className="mb-6 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <List size={18} className={isLight ? 'text-gray-500' : 'text-gray-400'} />
-                        <h3 className={`font-mono text-sm tracking-wide uppercase ${isLight ? 'text-gray-500' : 'text-gray-400'}`}>Table of Contents</h3>
-                    </div>
-                    <ChevronUp size={16} className={isLight ? 'text-gray-400' : 'text-gray-600'} />
-                </div>
-
-                <ul className="space-y-4">
-                    {headings.map((heading) => {
-                        const number = getNumbering(heading.level);
-                        const isActive = activeId === heading.id;
-
-                        return (
-                            <li key={heading.id} className="relative group">
-                                <a
-                                    href={`#${heading.id}`}
-                                    onClick={(e) => handleClick(e, heading.id)}
-                                    className={cn(
-                                        "flex items-baseline gap-4 text-sm transition-all duration-300 group-hover:translate-x-1",
-                                        isActive
-                                            ? isLight ? "text-gray-900" : "text-white"
-                                            : isLight ? "text-gray-500 hover:text-gray-700" : "text-gray-400 hover:text-gray-200"
-                                    )}
-                                    style={{
-                                        marginLeft: `${(heading.level - 2) * 12}px`
-                                    }}
-                                >
-                                    <span className={cn(
-                                        "font-mono text-xs shrink-0 w-6 text-right transition-colors duration-300",
-                                        isActive 
-                                            ? isLight ? "text-gray-900 font-bold" : "text-white font-bold" 
-                                            : isLight ? "text-gray-400 group-hover:text-gray-500" : "text-gray-600 group-hover:text-gray-400",
-                                        heading.level === 3 && "italic"
-                                    )}>
-                                        {number}
-                                    </span>
-                                    <span className={cn(
-                                        "leading-relaxed",
-                                        isActive ? "font-medium" : "font-normal"
-                                    )}>
-                                        {heading.text}
-                                    </span>
-                                </a>
-                            </li>
-                        );
-                    })}
-                </ul>
+                {isMobileOpen && contents}
             </nav>
+        );
+    }
 
-            <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: ${isLight ? '#d1d5db' : '#333'};
-          border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: ${isLight ? '#9ca3af' : '#555'};
-        }
-      `}</style>
-        </>
+    return (
+        <nav ref={tocNavRef} aria-label="Table of Contents" className="story-sidebar" inert={!isVisible}>
+            <h3 className="caption"><List size={18} /> Table of Contents</h3>
+            {contents}
+        </nav>
     );
 }

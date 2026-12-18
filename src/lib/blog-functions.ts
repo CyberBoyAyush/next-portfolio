@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { getAllBlogs, getBlogBySlug, getFeaturedBlogs, getRelatedBlogs } from '@/lib/blog';
 import { extractHeadings } from '@/lib/blog-utils';
 
-export const getFeaturedBlogsServer = createServerFn({ method: 'GET' }).handler(() => getFeaturedBlogs());
+export const getFeaturedBlogsServer = createServerFn({ method: 'GET' }).handler(() =>
+  getFeaturedBlogs().map(({ slug, frontmatter }) => ({ slug, frontmatter }))
+);
 
 export const getBlogSummariesServer = createServerFn({ method: 'GET' }).handler(() =>
   getAllBlogs().map((blog) => ({ slug: blog.slug, ...blog.frontmatter }))

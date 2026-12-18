@@ -1,0 +1,62 @@
+.contribution-card {
+  --cell-gap: clamp(3px, .3vw, 5px);
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 32px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 12px/1.5 var(--font-jetbrains-mono);
+}
+
+.contribution-heading, .contribution-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contribution-heading { margin-bottom: 22px; }
+.contribution-heading h3 {
+  font: 600 clamp(16px, 1.5vw, 20px)/1.3 var(--font-geist-sans);
+  letter-spacing: -.025em;
+  color: var(--foreground);
+}
+.contribution-heading a, .contribution-key { display: inline-flex; align-items: center; gap: 6px; }
+.contribution-heading a:hover { color: var(--accent); }
+.contribution-card p { padding-block: 54px; text-align: center; }
+
+/* The RTL viewport starts at the latest week; calendar content remains chronological. */
+.contribution-scroll { overflow-x: auto; padding-block: 2px 6px; }
+.contribution-year { min-width: 800px; }
+.contribution-months, .contribution-days { display: grid; gap: var(--cell-gap); }
+.contribution-months { margin-bottom: 8px; }
+.contribution-days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+.contribution-cell {
+  aspect-ratio: 1;
+  width: 100%;
+  background: color-mix(in srgb, var(--line) 72%, var(--panel));
+  border-radius: 22%;
+}
+.contribution-cell[data-level="1"] { background: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+.contribution-cell[data-level="2"] { background: color-mix(in srgb, var(--accent) 56%, var(--panel)); }
+.contribution-cell[data-level="3"] { background: color-mix(in srgb, var(--accent) 78%, var(--panel)); }
+.contribution-cell[data-level="4"] { background: var(--accent); }
+.contribution-cell:is([data-active="true"], :focus-visible) {
+  outline: 2px solid var(--foreground);
+  outline-offset: -1px;
+}
+.contribution-footer { margin-top: 12px; }
+.contribution-footer [role="tooltip"] { color: var(--foreground); }
+.contribution-key { margin-left: auto; gap: 4px; }
+.contribution-key .contribution-cell { width: 12px; }
+.contribution-key .contribution-cell:first-child { margin-left: 4px; }
+.contribution-key .contribution-cell:last-child { margin-right: 4px; }
+
+@media (pointer: coarse) {
+  .contribution-year { min-width: 1060px; }
+}
+@media (max-width: 640px) {
+  .contribution-card { font-size: 11px; }
+  .contribution-footer { flex-direction: column; align-items: start; }
+}

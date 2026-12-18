@@ -112,7 +112,7 @@ export function BlogImage({ src, alt, className, onClick, ...rest }: BlogImagePr
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'rgba(0, 0, 0, 0.85)',
+                  background: 'color-mix(in srgb, var(--background) 92%, transparent)',
                   backdropFilter: 'blur(8px)',
                   WebkitBackdropFilter: 'blur(8px)',
                   padding: '2rem',
@@ -133,7 +133,7 @@ export function BlogImage({ src, alt, className, onClick, ...rest }: BlogImagePr
                     borderRadius: '0.75rem',
                     cursor: 'zoom-out',
                     boxShadow:
-                      '0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06)',
+                      '0 0 0 1px var(--line)',
                   }}
                   transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 />
@@ -176,9 +176,9 @@ export function BlogImage({ src, alt, className, onClick, ...rest }: BlogImagePr
                     bottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
                     left: 16,
                     right: 16,
-                    color: 'rgba(255, 255, 255, 0.6)',
+                    color: 'var(--soft)',
                     fontFamily:
-                      'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+                      'var(--font-jetbrains-mono)',
                     pointerEvents: 'none',
                     userSelect: 'none',
                     textAlign: 'center',
@@ -193,34 +193,6 @@ export function BlogImage({ src, alt, className, onClick, ...rest }: BlogImagePr
                   </span>
                 </motion.div>
 
-                <style>{`
-                  .blog-image-lightbox__close {
-                    background: rgba(255, 255, 255, 0.1);
-                    border: 1px solid rgba(255, 255, 255, 0.15);
-                    color: #fff;
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
-                    transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
-                  }
-                  .blog-image-lightbox__close:hover {
-                    background: rgba(255, 255, 255, 0.18);
-                    border-color: rgba(255, 255, 255, 0.25);
-                    transform: scale(1.05);
-                  }
-                  .blog-image-lightbox__close:focus-visible {
-                    outline: 2px solid rgba(255, 255, 255, 0.8);
-                    outline-offset: 2px;
-                  }
-                  .blog-image-lightbox__hint {
-                    font-size: 12px;
-                  }
-                  .blog-image-lightbox__hint--mobile { display: none; }
-                  @media (hover: none), (max-width: 540px) {
-                    .blog-image-lightbox__hint--desktop { display: none; }
-                    .blog-image-lightbox__hint--mobile { display: inline; }
-                    .blog-image-lightbox__hint { font-size: 11px; }
-                  }
-                `}</style>
               </motion.div>
             )}
           </AnimatePresence>,

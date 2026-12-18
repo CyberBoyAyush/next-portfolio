@@ -49,7 +49,7 @@ export default function OnekoCat() {
   const [idleTime, setIdleTime] = useState(0);
   const [idleAnimation, setIdleAnimation] = useState<string | null>(null);
   const [idleAnimationFrame, setIdleAnimationFrame] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
   const [spriteType, setSpriteType] = useState<SpriteType>('cat');
   const [showContextMenu, setShowContextMenu] = useState(false);
@@ -167,6 +167,10 @@ export default function OnekoCat() {
   };
 
   useEffect(() => {
+    const start = { x: 35, y: window.innerHeight - 36 };
+    setNekoPos(start);
+    setMousePos(start);
+    setIsVisible(!document.hidden);
     const storedDisabled = localStorage.getItem(STORAGE_KEY_DISABLED);
     if (storedDisabled === 'true') {
       setIsDisabled(true);
@@ -240,12 +244,12 @@ export default function OnekoCat() {
 
     // Check for reduced motion preference
     const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     if (!isReducedMotion && isVisible) {
       if (!isDisabled) {
         document.addEventListener('mousemove', handleMouseMove);
         document.addEventListener('click', handleClick);
       }
-      document.addEventListener('visibilitychange', handleVisibilityChange);
       animationFrameId.current = requestAnimationFrame(animate);
     }
 

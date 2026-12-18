@@ -72,7 +72,7 @@ function getInitialTheme(): Theme {
 }
 
 function getInitialFont(): Font {
-  if (typeof window === "undefined") return "jetbrains";
+  if (typeof window === "undefined") return "geist";
   
   try {
     const stored = localStorage.getItem(FONT_STORAGE_KEY);
@@ -83,12 +83,12 @@ function getInitialFont(): Font {
     // localStorage not available
   }
   
-  return "jetbrains";
+  return "geist";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
-  const [font, setFontState] = useState<Font>("jetbrains");
+  const [font, setFontState] = useState<Font>("geist");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -135,7 +135,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, font, setTheme, setFont, toggleTheme, toggleFont }}>
-      <ThemeApplier theme={theme} font={font} />
+      {mounted && <ThemeApplier theme={theme} font={font} />}
       {children}
     </ThemeContext.Provider>
   );

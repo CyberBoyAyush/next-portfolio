@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useThemeSafe } from "./theme-provider";
 
 interface BlogLikeButtonProps {
   slug: string;
@@ -13,13 +12,13 @@ export default function BlogLikeButton({ slug }: BlogLikeButtonProps) {
   const [likeCount, setLikeCount] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [isToggling, setIsToggling] = useState(false);
   const [justLiked, setJustLiked] = useState(false);
-  const themeContext = useThemeSafe();
-  const isLight = themeContext?.theme === "light";
 
   useEffect(() => {
     const controller = new AbortController();
+    setUnavailable(false);
 
     fetch(`/api/blogs/${slug}/likes`, { signal: controller.signal })
       .then((res) => {
@@ -33,7 +32,7 @@ export default function BlogLikeButton({ slug }: BlogLikeButtonProps) {
       })
       .catch((error) => {
         if (error.name === "AbortError") return;
-        console.error("Error fetching likes:", error);
+        setUnavailable(true);
         setIsLoading(false);
       });
 
@@ -69,13 +68,10 @@ export default function BlogLikeButton({ slug }: BlogLikeButtonProps) {
     }
   };
 
+  if (unavailable) return null;
   if (isLoading) {
     return (
-      <div className={`flex items-center gap-2 px-6 py-3 rounded-xl border backdrop-blur-xl transition-all ${
-        isLight
-          ? "bg-gray-50/80 border-gray-200 text-gray-400"
-          : "bg-white/5 border-white/10 text-gray-400"
-      }`}>
+      <div className="story-like">
         <Heart size={20} className="animate-pulse" />
         <span className="text-sm font-medium">...</span>
       </div>
@@ -90,15 +86,7 @@ export default function BlogLikeButton({ slug }: BlogLikeButtonProps) {
       aria-pressed={hasLiked}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className={`relative flex items-center gap-3 px-8 py-3 rounded-full border backdrop-blur-md transition-all duration-300 min-w-[140px] justify-center group ${
-        hasLiked
-          ? isLight
-            ? "bg-red-500 text-white border-red-600 shadow-xl shadow-red-500/30 hover:bg-red-600 hover:scale-105"
-            : "bg-red-500 text-white border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.4)] hover:bg-red-600 hover:scale-105"
-          : isLight
-          ? "bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 shadow-lg shadow-gray-200/50"
-          : "bg-white/5 border-white/10 text-gray-200 hover:bg-white/10 hover:border-white/20 shadow-lg shadow-black/40"
-      } ${isToggling ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+      className="story-like disabled:opacity-50"
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -135,9 +123,7 @@ export default function BlogLikeButton({ slug }: BlogLikeButtonProps) {
           transition={{ duration: 0.6 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
         >
-          <div className={`w-16 h-16 rounded-full ${
-            isLight ? "bg-red-200/30" : "bg-red-500/20"
-          }`} />
+          <div className="w-16 h-16 rounded-full bg-(--stamp)/30" />
         </motion.div>
       )}
     </motion.button>

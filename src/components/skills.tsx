@@ -160,11 +160,8 @@ const Skills = () => {
   const isLight = themeContext?.theme === 'light';
 
   return (
-    <section id="skills" className="py-32 relative overflow-hidden">
-      <div className={`absolute inset-0 -z-10 transition-colors duration-300 ${isLight ? 'bg-[#fafafa]' : 'bg-[#0D1117]'}`} />
-      <div className={`absolute inset-0 -z-10 bg-[length:40px_40px] ${isLight ? '[background-image:linear-gradient(rgba(0,0,0,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.03)_1px,transparent_1px)]' : '[background-image:linear-gradient(rgba(255,255,255,.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.015)_1px,transparent_1px)]'}`} />
-
-      <div className="container mx-auto px-4 max-w-6xl">
+    <section id="skills" className="wrap chapter">
+      <div>
         <SectionHeading
           subtitle="Tech Stack"
           title="Skills"

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { MessageSquare, Send, Reply, X, BadgeCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useThemeSafe } from "./theme-provider";
 
 interface Comment {
   id: number;
@@ -22,26 +21,32 @@ interface BlogCommentsProps {
 export default function BlogComments({ slug }: BlogCommentsProps) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const themeContext = useThemeSafe();
-  const isLight = themeContext?.theme === "light";
 
   useEffect(() => {
-    fetch(`/api/blogs/${slug}/comments`)
-      .then((res) => res.json())
+    const controller = new AbortController();
+    setUnavailable(false);
+    fetch(`/api/blogs/${slug}/comments`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('Comments unavailable');
+        return res.json();
+      })
       .then((data) => {
         setComments(data.comments || []);
         setIsLoading(false);
       })
-      .catch((error) => {
-        console.error("Error fetching comments:", error);
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setUnavailable(true);
         setIsLoading(false);
       });
+    return () => controller.abort();
   }, [slug]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,20 +105,22 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
     }
   };
 
+  if (unavailable) {
+    return (
+      <p className="discussion-note">
+        Comments are temporarily unavailable. <a href="mailto:hi@aysh.me">Email Ayush instead</a>
+      </p>
+    );
+  }
+
   return (
-    <section className="w-full">
+    <section className="discussion w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
-          <h2 className={`text-2xl font-bold ${
-            isLight ? "text-gray-900" : "text-white"
-          }`}>
+          <h2 className="text-3xl font-semibold">
             Comments
           </h2>
-          <span className={`px-2.5 py-0.5 rounded-full text-sm font-medium ${
-            isLight 
-              ? "bg-gray-100 text-gray-600" 
-              : "bg-white/10 text-gray-300"
-          }`}>
+          <span className="discussion-count">
             {comments.length}
           </span>
         </div>
@@ -122,11 +129,7 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
             onClick={() => setShowForm(true)}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all font-medium text-sm ${
-              isLight
-                ? "bg-black text-white hover:bg-gray-800 shadow-lg shadow-gray-200/50"
-                : "bg-white text-black hover:bg-gray-200 shadow-lg shadow-black/20"
-            }`}
+            className="story-action"
           >
             <MessageSquare size={16} />
             <span>Write a comment</span>
@@ -142,16 +145,10 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
             onSubmit={handleSubmit}
-            className={`mb-8 p-6 sm:p-8 rounded-xl border backdrop-blur-xl shadow-2xl ${
-              isLight
-                ? "bg-white/80 border-gray-200/60 shadow-gray-200/20"
-                : "bg-[#161b22]/80 border-gray-800/60 shadow-black/40"
-            }`}
+            className="comment-form mb-8 p-5 sm:p-8 rounded-xl"
           >
             <div className="flex items-center justify-between mb-8">
-              <h3 className={`text-xl font-bold tracking-tight ${
-                isLight ? "text-gray-900" : "text-white"
-              }`}>
+              <h3 className="text-xl font-bold">
                 {replyingTo ? "Reply to Comment" : "Add a Comment"}
               </h3>
               <button
@@ -163,11 +160,8 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
                   setContent("");
                   setError("");
                 }}
-                className={`p-2 rounded-full transition-colors ${
-                  isLight
-                    ? "hover:bg-gray-100 text-gray-400 hover:text-gray-600"
-                    : "hover:bg-white/10 text-gray-500 hover:text-gray-300"
-                }`}
+                aria-label="Close comment form"
+                className="story-subtle p-2 rounded-full"
               >
                 <X size={20} />
               </button>
@@ -177,11 +171,7 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`mb-6 p-4 rounded-lg text-sm font-medium border ${
-                  isLight
-                    ? "bg-red-50 border-red-200 text-red-600"
-                    : "bg-red-950/20 border-red-900/30 text-red-400"
-                }`}
+                role="alert" className="comment-error mb-6 p-4 rounded-lg text-sm font-medium"
               >
                 {error}
               </motion.div>
@@ -189,40 +179,28 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
 
             <div className="space-y-6">
               <div>
-                <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
-                  isLight ? "text-gray-500" : "text-gray-400"
-                }`}>
-                  Email <span className="text-red-500">*</span>
+                <label className="caption mb-2" htmlFor="comment-email">
+                  Email <span>*</span>
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className={`w-full px-4 py-3 rounded-lg border transition-all text-sm ${
-                    isLight
-                      ? "bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-gray-400"
-                      : "bg-[#0d1117] border-gray-800 text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-gray-600"
-                  } focus:outline-none`}
+                  id="comment-email"
                   placeholder="your.email@example.com"
                 />
               </div>
               <div>
-                <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
-                  isLight ? "text-gray-500" : "text-gray-400"
-                }`}>
-                  Comment <span className="text-red-500">*</span>
+                <label className="caption mb-2" htmlFor="comment-content">
+                  Comment <span>*</span>
                 </label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   required
                   rows={4}
-                  className={`w-full px-4 py-3 rounded-lg border transition-all text-sm resize-none ${
-                    isLight
-                      ? "bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-gray-400"
-                      : "bg-[#0d1117] border-gray-800 text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 placeholder:text-gray-600"
-                  } focus:outline-none`}
+                  id="comment-content"
                   placeholder="Share your thoughts..."
                 />
               </div>
@@ -232,15 +210,11 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
                   disabled={isSubmitting}
                   whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
                   whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-                  className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-medium text-sm transition-all shadow-lg shadow-blue-500/20 ${
-                    isLight
-                      ? "bg-blue-600 text-white hover:bg-blue-700"
-                      : "bg-blue-600 text-white hover:bg-blue-500"
-                  } ${isSubmitting ? "opacity-70 cursor-not-allowed" : ""}`}
+                  className="story-action disabled:opacity-70"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                       <span>Submitting...</span>
                     </>
                   ) : (
@@ -259,11 +233,7 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
                     setContent("");
                     setError("");
                   }}
-                  className={`px-5 py-2.5 rounded-lg font-medium text-sm transition-all ${
-                    isLight
-                      ? "bg-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-100"
-                      : "bg-transparent text-gray-400 hover:text-white hover:bg-white/5"
-                  }`}
+                  className="story-subtle px-3 py-2.5 rounded-lg font-medium text-sm"
                 >
                   Cancel
                 </button>
@@ -277,7 +247,7 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className={`text-center py-12 ${isLight ? "text-gray-500" : "text-gray-400"}`}
+          className="text-center py-12 text-(--muted)"
         >
           <div className="inline-flex items-center gap-2">
             <div className="w-2 h-2 bg-current rounded-full animate-pulse" />
@@ -290,15 +260,11 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`text-center py-12 px-4 rounded-xl border backdrop-blur-sm ${
-            isLight
-              ? "bg-gray-50/50 border-gray-200/60 text-gray-500"
-              : "bg-white/5 border-white/10 text-gray-400"
-          }`}
+          className="text-center py-12 px-4 rounded-xl border border-(--line) text-(--muted)"
         >
           <MessageSquare size={32} className="mx-auto mb-3 opacity-50" />
           <p className="text-sm font-medium">No comments yet</p>
-          <p className="text-xs mt-1 opacity-75">Be the first to share your thoughts!</p>
+          <p className="text-xs mt-1">Be the first to share your thoughts!</p>
         </motion.div>
       ) : (
         <div className="space-y-4">
@@ -312,7 +278,6 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
                   setReplyingTo(id);
                   setShowForm(true);
                 }}
-                isLight={isLight}
                 index={index}
               />
             ))}
@@ -327,13 +292,11 @@ function CommentItem({
   comment,
   slug,
   onReply,
-  isLight,
   index = 0,
 }: {
   comment: Comment;
   slug: string;
   onReply: (id: number) => void;
-  isLight: boolean;
   index?: number;
 }) {
   const isReply = !!comment.parentId;
@@ -365,48 +328,26 @@ function CommentItem({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className={`group ${
-        isReply 
-          ? "mt-6 pl-4 sm:pl-0" 
-          : "py-6 sm:py-8 border-b last:border-0"
-      } ${
-        !isReply && (isLight ? "border-gray-100" : "border-gray-800")
-      }`}
+      className={isReply ? "mt-6" : "py-6 sm:py-8 border-b border-(--line) last:border-0"}
     >
       <div className="flex items-start gap-3 sm:gap-4">
-          <div className={`w-10 h-10 rounded-full flex shrink-0 items-center justify-center text-sm font-bold shadow-inner ${
-            isAuthor
-              ? isLight
-                ? "bg-linear-to-br from-blue-500 to-indigo-600 text-white"
-                : "bg-linear-to-br from-blue-500 to-indigo-600 text-white"
-              : isLight
-              ? "bg-linear-to-br from-gray-100 to-gray-200 text-gray-600"
-              : "bg-linear-to-br from-gray-800 to-gray-900 text-gray-400"
-          }`}>
+        <div className="comment-avatar" data-author={isAuthor}>
           {maskEmail(comment.email).charAt(0).toUpperCase()}
         </div>
         
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-4 mb-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-sm font-semibold ${
-                isLight ? "text-gray-900" : "text-white"
-              }`}>
+              <span className="text-sm font-semibold">
                 {isAuthor ? "Ayush Sharma" : maskEmail(comment.email)}
               </span>
               {isAuthor && (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                  isLight
-                    ? "bg-blue-100 text-blue-700 border border-blue-200"
-                    : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                }`}>
+                <span className="author-stamp">
                   <BadgeCheck size={12} />
                   Author
                 </span>
               )}
-              <span className={`text-xs ${
-                isLight ? "text-gray-400" : "text-gray-500"
-              }`}>
+              <span className="text-xs text-(--muted)">
                 {formatDate(comment.createdAt)}
               </span>
             </div>
@@ -414,11 +355,7 @@ function CommentItem({
             {!comment.parentId && (
               <motion.button
                 onClick={() => onReply(comment.id)}
-                className={`flex items-center gap-1.5 text-xs font-medium transition-colors opacity-0 group-hover:opacity-100 ${
-                  isLight
-                    ? "text-gray-500 hover:text-black"
-                    : "text-gray-500 hover:text-white"
-                }`}
+                className="story-subtle flex items-center gap-1.5 text-xs font-medium"
               >
                 <Reply size={14} />
                 Reply
@@ -426,23 +363,18 @@ function CommentItem({
             )}
           </div>
 
-          <p className={`text-sm sm:text-base leading-relaxed ${
-            isLight ? "text-gray-600" : "text-gray-300"
-          }`}>
+          <p className="text-sm sm:text-base leading-relaxed text-(--soft)">
             {comment.content}
           </p>
 
           {comment.replies && comment.replies.length > 0 && (
-            <div className={`mt-6 space-y-6 ${
-              isReply ? "" : "pl-4 sm:pl-6 border-l-2 " + (isLight ? "border-gray-100" : "border-gray-800")
-            }`}>
+            <div className={`mt-6 space-y-6 ${isReply ? "" : "pl-4 sm:pl-6 border-l-2 border-(--line)"}`}>
               {comment.replies.map((reply, replyIndex) => (
                 <CommentItem
                   key={reply.id}
                   comment={reply}
                   slug={slug}
                   onReply={onReply}
-                  isLight={isLight}
                   index={replyIndex}
                 />
               ))}

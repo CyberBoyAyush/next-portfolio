@@ -1,6 +1,5 @@
 import type { BlogPost } from '@/types/blog';
 import type { Project } from '@/data/projects';
-import { getOptimizedImageSrc } from '@/lib/image-optimization';
 
 export const siteUrl = 'https://aysh.me';
 export const siteName = 'Ayush Sharma Portfolio';
@@ -61,12 +60,9 @@ export function rootHead() {
       { rel: 'dns-prefetch', href: 'https://1kf0b6y5pd.ufs.sh' },
       { rel: 'preconnect', href: 'https://res.cloudinary.com', crossOrigin: 'anonymous' as const },
       { rel: 'dns-prefetch', href: 'https://res.cloudinary.com' },
-      { rel: 'preload', as: 'image', href: getOptimizedImageSrc(heroProfileImage, 256, 80), fetchPriority: 'high' as const },
-      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icon.png' },
-      { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon/favicon.png' },
-      { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon/favicon.png' },
-      { rel: 'apple-touch-icon', sizes: '180x180', href: '/icon.png' },
-      { rel: 'shortcut icon', href: '/icon.png' },
+      { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon/favicon.png?v=aysh' },
+      { rel: 'apple-touch-icon', sizes: '512x512', href: '/icon.png?v=aysh' },
+      { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/ayush.svg?v=aysh' },
       { rel: 'manifest', href: '/manifest.json' },
       { rel: 'canonical', href: siteUrl },
       { rel: 'alternate', type: 'text/plain', title: 'LLM Content Map', href: '/llms.txt' },
