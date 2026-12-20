@@ -234,16 +234,15 @@ export function ContributionGraphTile({ active = true }: { active?: boolean }) {
   const [days, setDays] = useState<ContributionDays | null | undefined>(() => cachedContributions);
 
   useEffect(() => {
-    if (!active || cachedContributions !== undefined) return;
+    if (!active || cachedContributions) return;
     const controller = new AbortController();
     getContributions({ signal: controller.signal })
       .then((result) => {
-        cachedContributions = result;
+        if (result) cachedContributions = result;
         setDays(result);
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          cachedContributions = null;
           setDays(null);
         }
       });
