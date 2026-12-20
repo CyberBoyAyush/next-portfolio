@@ -28,7 +28,7 @@
   background: var(--stamp); width: 76%; aspect-ratio: 1; left: 12%; bottom: 6%;
   border-radius: 50%; overflow: hidden;
 }
-.sun::after, .mat::after, .print-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('/images/noise.webp') repeat; opacity: .55; mix-blend-mode: multiply; }
+.sun::after, .mat::after, .print-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('/noise.svg'); opacity: .55; mix-blend-mode: multiply; }
 .bust { inset: 0; clip-path: ellipse(38% 40% at 50% 54%); }
 .founder .bust {
   clip-path: none;
