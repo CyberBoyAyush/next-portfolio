@@ -1,6 +1,8 @@
+import { useEffect, useState, type ReactElement } from 'react';
+import { useLocation } from '@tanstack/react-router';
 import { Github, Linkedin, Mail } from 'lucide-react';
-import { SiX } from 'react-icons/si';
-import { useIdentityGlyph } from '@/lib/logos';
+import { XIcon } from './brand-icons';
+import { publishedLogoGlyph } from './identity/published-logo';
 import Link from './link';
 
 export function Mark() {
@@ -13,8 +15,45 @@ export function Mark() {
   );
 }
 
+function useIdentityGlyphLazy(): ReactElement {
+  const [glyph, setGlyph] = useState<ReactElement>(publishedLogoGlyph);
+  const { pathname, searchStr } = useLocation({
+    select: (location) => ({ pathname: location.pathname, searchStr: location.searchStr }),
+  });
+
+  useEffect(() => {
+    const gallery = pathname === '/logos';
+    const paramId = new URLSearchParams(searchStr).get('logo');
+    let targetId = paramId;
+    if (!targetId && gallery) {
+      try {
+        targetId = sessionStorage.getItem('portfolio-logo-preview');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    if (!targetId || targetId === '3') {
+      setGlyph(publishedLogoGlyph);
+      return;
+    }
+
+    let cancelled = false;
+    void import('@/lib/logos').then(({ logos }) => {
+      if (cancelled) return;
+      const choice = logos.find((logo) => String(logo.id) === targetId);
+      setGlyph(choice ? choice.glyph : publishedLogoGlyph);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, searchStr]);
+
+  return glyph;
+}
+
 export function Identity() {
-  const glyph = useIdentityGlyph();
+  const glyph = useIdentityGlyphLazy();
   return (
     <Link href="/" className="identity">
       <svg className="mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">{glyph}</svg>
@@ -28,7 +67,7 @@ export function Socials() {
     <div className="socials">
       <a href="https://github.com/cyberboyayush" aria-label="GitHub" target="_blank" rel="noreferrer"><Github /></a>
       <a href="https://linkedin.com/in/cyberboyayush" aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin /></a>
-      <a href="/x" aria-label="X (Twitter)"><SiX /></a>
+      <a href="/x" aria-label="X (Twitter)"><XIcon size={17} /></a>
       <a href="mailto:hi@aysh.me" aria-label="Email"><Mail /></a>
     </div>
   );

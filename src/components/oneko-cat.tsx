@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { usePathname } from '@/lib/navigation';
@@ -43,12 +43,17 @@ type SpriteType = 'cat' | 'dog';
 export default function OnekoCat() {
   const pathname = usePathname();
   const nekoRef = useRef<HTMLDivElement>(null);
-  const [nekoPos, setNekoPos] = useState<Position>({ x: 32, y: 32 });
-  const [mousePos, setMousePos] = useState<Position>({ x: 0, y: 0 });
-  const [frameCount, setFrameCount] = useState(0);
-  const [idleTime, setIdleTime] = useState(0);
-  const [idleAnimation, setIdleAnimation] = useState<string | null>(null);
-  const [idleAnimationFrame, setIdleAnimationFrame] = useState(0);
+
+  // Store all high-frequency animation state in refs so mousemove & RAF cause ZERO React re-renders.
+  const nekoPosRef = useRef<Position>({ x: 35, y: 35 });
+  const mousePosRef = useRef<Position>({ x: 35, y: 35 });
+  const frameCountRef = useRef(0);
+  const idleTimeRef = useRef(0);
+  const idleAnimationRef = useRef<string | null>(null);
+  const idleAnimationFrameRef = useRef(0);
+  const scaleRef = useRef(1);
+  const isDisabledRef = useRef(false);
+
   const [isVisible, setIsVisible] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
   const [spriteType, setSpriteType] = useState<SpriteType>('cat');
@@ -59,129 +64,48 @@ export default function OnekoCat() {
   const animationFrameId = useRef<number | null>(null);
   const lastTapTime = useRef<number>(0);
   const tapCount = useRef<number>(0);
-  const tapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const longPressTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const tapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartPos = useRef<Position | null>(null);
 
-  const setSprite = (name: string, frame: number) => {
-    if (!nekoRef.current) return;
+  const applyTransform = useCallback(() => {
+    const el = nekoRef.current;
+    if (!el) return;
+    const { x, y } = nekoPosRef.current;
+    const scale = scaleRef.current;
+    el.style.transform = scale === 1
+      ? `translate3d(${x - 16}px, ${y - 16}px, 0)`
+      : `translate3d(${x - 16}px, ${y - 16}px, 0) scale(${scale})`;
+  }, []);
+
+  const setSprite = useCallback((name: string, frame: number) => {
+    const el = nekoRef.current;
+    if (!el) return;
     const sprite = SPRITE_SETS[name][frame % SPRITE_SETS[name].length];
-    nekoRef.current.style.backgroundPosition = `${sprite[0] * 32}px ${sprite[1] * 32}px`;
-  };
-
-  const resetIdleAnimation = () => {
-    setIdleAnimation(null);
-    setIdleAnimationFrame(0);
-  };
-
-  const handleIdle = () => {
-    setIdleTime(prev => prev + 1);
-
-    if (idleTime > 10 && Math.floor(Math.random() * 200) === 0 && !idleAnimation) {
-      const availableIdleAnimations = ["sleeping", "scratchSelf"];
-      if (nekoPos.x < 32) availableIdleAnimations.push("scratchWallW");
-      if (nekoPos.y < 32) availableIdleAnimations.push("scratchWallN");
-      if (nekoPos.x > window.innerWidth - 32) availableIdleAnimations.push("scratchWallE");
-      if (nekoPos.y > window.innerHeight - 32) availableIdleAnimations.push("scratchWallS");
-
-      setIdleAnimation(availableIdleAnimations[Math.floor(Math.random() * availableIdleAnimations.length)]);
-    }
-
-    switch (idleAnimation) {
-      case "sleeping":
-        if (idleAnimationFrame < 8) {
-          setSprite("tired", 0);
-          break;
-        }
-        setSprite("sleeping", Math.floor(idleAnimationFrame / 4));
-        if (idleAnimationFrame > 192) resetIdleAnimation();
-        break;
-      case "scratchWallN":
-      case "scratchWallS":
-      case "scratchWallE":
-      case "scratchWallW":
-      case "scratchSelf":
-        setSprite(idleAnimation, idleAnimationFrame);
-        if (idleAnimationFrame > 9) resetIdleAnimation();
-        break;
-      default:
-        setSprite("idle", 0);
-        return;
-    }
-    setIdleAnimationFrame(prev => prev + 1);
-  };
-
-  const handleFrame = () => {
-    if (!nekoRef.current) return;
-
-    if (isDisabled) {
-      // When disabled, continue sleeping animation
-      if (idleAnimation === 'sleeping') {
-        if (idleAnimationFrame < 8) {
-          setSprite("tired", 0);
-        } else {
-          setSprite("sleeping", Math.floor(idleAnimationFrame / 4));
-        }
-        setIdleAnimationFrame(prev => prev + 1);
-      } else {
-        setSprite("idle", 0);
-      }
-      return;
-    }
-
-    setFrameCount(prev => prev + 1);
-    const diffX = nekoPos.x - mousePos.x;
-    const diffY = nekoPos.y - mousePos.y;
-    const distance = Math.sqrt(diffX ** 2 + diffY ** 2);
-
-    if (distance < NEKO_SPEED || distance < 48) {
-      handleIdle();
-      return;
-    }
-
-    setIdleAnimation(null);
-    setIdleAnimationFrame(0);
-
-    if (idleTime > 1) {
-      setSprite("alert", 0);
-      setIdleTime(prev => Math.max(prev - 1, 0));
-      return;
-    }
-
-    let direction = "";
-    direction += diffY / distance > 0.5 ? "N" : "";
-    direction += diffY / distance < -0.5 ? "S" : "";
-    direction += diffX / distance > 0.5 ? "W" : "";
-    direction += diffX / distance < -0.5 ? "E" : "";
-    setSprite(direction, frameCount);
-
-    const newX = nekoPos.x - (diffX / distance) * NEKO_SPEED;
-    const newY = nekoPos.y - (diffY / distance) * NEKO_SPEED;
-
-    setNekoPos({
-      x: Math.min(Math.max(16, newX), window.innerWidth - 16),
-      y: Math.min(Math.max(16, newY), window.innerHeight - 16)
-    });
-
-    setIdleTime(0);
-  };
+    el.style.backgroundPosition = `${sprite[0] * 32}px ${sprite[1] * 32}px`;
+  }, []);
 
   useEffect(() => {
     const start = { x: 35, y: window.innerHeight - 36 };
-    setNekoPos(start);
-    setMousePos(start);
+    nekoPosRef.current = start;
+    mousePosRef.current = start;
     setIsVisible(!document.hidden);
-    const storedDisabled = localStorage.getItem(STORAGE_KEY_DISABLED);
-    if (storedDisabled === 'true') {
-      setIsDisabled(true);
-      setIdleAnimation('sleeping');
-      setIdleAnimationFrame(0);
+    try {
+      const storedDisabled = localStorage.getItem(STORAGE_KEY_DISABLED);
+      if (storedDisabled === 'true') {
+        isDisabledRef.current = true;
+        setIsDisabled(true);
+        idleAnimationRef.current = 'sleeping';
+        idleAnimationFrameRef.current = 0;
+      }
+      const storedSprite = localStorage.getItem(STORAGE_KEY_SPRITE) as SpriteType;
+      if (storedSprite === 'cat' || storedSprite === 'dog') {
+        setSpriteType(storedSprite);
+      }
+    } catch {
+      // Ignore storage errors
     }
-    const storedSprite = localStorage.getItem(STORAGE_KEY_SPRITE) as SpriteType;
-    if (storedSprite === 'cat' || storedSprite === 'dog') {
-      setSpriteType(storedSprite);
-    }
-    
+
     return () => {
       if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
       if (longPressTimeoutRef.current) clearTimeout(longPressTimeoutRef.current);
@@ -189,79 +113,209 @@ export default function OnekoCat() {
   }, []);
 
   useEffect(() => {
+    if (!showContextMenu) return;
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       if (contextMenuRef.current && !contextMenuRef.current.contains(e.target as Node)) {
         setShowContextMenu(false);
       }
     };
-
-    if (showContextMenu) {
-      document.addEventListener('click', handleClickOutside);
-      document.addEventListener('touchstart', handleClickOutside);
-      return () => {
-        document.removeEventListener('click', handleClickOutside);
-        document.removeEventListener('touchstart', handleClickOutside);
-      };
-    }
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
   }, [showContextMenu]);
 
+  const isBlogPage = pathname?.startsWith('/blog');
+
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsVisible(!document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || isBlogPage) return;
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    applyTransform();
+    if (isReducedMotion) {
+      setSprite('idle', 0);
+      return;
+    }
+
+    const resetIdleAnimation = () => {
+      idleAnimationRef.current = null;
+      idleAnimationFrameRef.current = 0;
+    };
+
+    const handleIdle = () => {
+      idleTimeRef.current += 1;
+      const idleTime = idleTimeRef.current;
+      const pos = nekoPosRef.current;
+
+      if (idleTime > 10 && Math.floor(Math.random() * 200) === 0 && !idleAnimationRef.current) {
+        const availableIdleAnimations = ['sleeping', 'scratchSelf'];
+        if (pos.x < 32) availableIdleAnimations.push('scratchWallW');
+        if (pos.y < 32) availableIdleAnimations.push('scratchWallN');
+        if (pos.x > window.innerWidth - 32) availableIdleAnimations.push('scratchWallE');
+        if (pos.y > window.innerHeight - 32) availableIdleAnimations.push('scratchWallS');
+        idleAnimationRef.current = availableIdleAnimations[Math.floor(Math.random() * availableIdleAnimations.length)];
+      }
+
+      const anim = idleAnimationRef.current;
+      const animFrame = idleAnimationFrameRef.current;
+
+      switch (anim) {
+        case 'sleeping':
+          if (animFrame < 8) {
+            setSprite('tired', 0);
+            break;
+          }
+          setSprite('sleeping', Math.floor(animFrame / 4));
+          if (animFrame > 192) resetIdleAnimation();
+          break;
+        case 'scratchWallN':
+        case 'scratchWallS':
+        case 'scratchWallE':
+        case 'scratchWallW':
+        case 'scratchSelf':
+          setSprite(anim, animFrame);
+          if (animFrame > 9) resetIdleAnimation();
+          break;
+        default:
+          setSprite('idle', 0);
+          return;
+      }
+      idleAnimationFrameRef.current += 1;
+    };
+
+    const handleFrame = () => {
+      if (!nekoRef.current) return;
+
+      if (isDisabledRef.current) {
+        if (idleAnimationRef.current === 'sleeping') {
+          const animFrame = idleAnimationFrameRef.current;
+          if (animFrame < 8) {
+            setSprite('tired', 0);
+          } else {
+            setSprite('sleeping', Math.floor(animFrame / 4));
+          }
+          idleAnimationFrameRef.current += 1;
+        } else {
+          setSprite('idle', 0);
+        }
+        return;
+      }
+
+      frameCountRef.current += 1;
+      const pos = nekoPosRef.current;
+      const mouse = mousePosRef.current;
+      const diffX = pos.x - mouse.x;
+      const diffY = pos.y - mouse.y;
+      const distance = Math.hypot(diffX, diffY);
+
+      if (distance < NEKO_SPEED || distance < 48) {
+        handleIdle();
+        return;
+      }
+
+      idleAnimationRef.current = null;
+      idleAnimationFrameRef.current = 0;
+
+      if (idleTimeRef.current > 1) {
+        setSprite('alert', 0);
+        idleTimeRef.current = Math.max(idleTimeRef.current - 1, 0);
+        return;
+      }
+
+      let direction = '';
+      direction += diffY / distance > 0.5 ? 'N' : '';
+      direction += diffY / distance < -0.5 ? 'S' : '';
+      direction += diffX / distance > 0.5 ? 'W' : '';
+      direction += diffX / distance < -0.5 ? 'E' : '';
+      setSprite(direction, frameCountRef.current);
+
+      const newX = pos.x - (diffX / distance) * NEKO_SPEED;
+      const newY = pos.y - (diffY / distance) * NEKO_SPEED;
+
+      nekoPosRef.current = {
+        x: Math.min(Math.max(16, newX), window.innerWidth - 16),
+        y: Math.min(Math.max(16, newY), window.innerHeight - 16),
+      };
+      applyTransform();
+      idleTimeRef.current = 0;
+    };
+
     const handleMouseMove = (event: MouseEvent) => {
-      if (isDisabled) return;
-      setMousePos({ x: event.clientX, y: event.clientY });
-      setIdleTime(0);
+      if (isDisabledRef.current) return;
+      mousePosRef.current = { x: event.clientX, y: event.clientY };
+      idleTimeRef.current = 0;
     };
 
     const handleClick = () => {
-      if (isDisabled) return;
-      // Add a little bounce effect on click
-      if (nekoRef.current) {
-        nekoRef.current.style.transform = 'scale(1.2)';
-        setTimeout(() => {
-          if (nekoRef.current) {
-            nekoRef.current.style.transform = 'scale(1)';
-          }
-        }, 100);
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      setIsVisible(!document.hidden);
+      if (isDisabledRef.current) return;
+      scaleRef.current = 1.2;
+      applyTransform();
+      window.setTimeout(() => {
+        scaleRef.current = 1;
+        applyTransform();
+      }, 100);
     };
 
     const animate = (timestamp: number) => {
       if (!lastFrameTimestamp.current) {
         lastFrameTimestamp.current = timestamp;
       }
-
       if (timestamp - lastFrameTimestamp.current > 100) {
         lastFrameTimestamp.current = timestamp;
         handleFrame();
       }
-
       animationFrameId.current = requestAnimationFrame(animate);
     };
 
-    // Check for reduced motion preference
-    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    if (!isReducedMotion && isVisible) {
-      if (!isDisabled) {
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('click', handleClick);
-      }
-      animationFrameId.current = requestAnimationFrame(animate);
-    }
+    document.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('click', handleClick, { passive: true });
+    animationFrameId.current = requestAnimationFrame(animate);
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('click', handleClick);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  }, [nekoPos, mousePos, frameCount, idleTime, idleAnimation, idleAnimationFrame, isVisible, isDisabled]);
+  }, [isVisible, isBlogPage, applyTransform, setSprite]);
+
+  const toggleDisabledState = useCallback(() => {
+    const next = !isDisabledRef.current;
+    isDisabledRef.current = next;
+    setIsDisabled(next);
+    idleAnimationRef.current = next ? 'sleeping' : null;
+    idleAnimationFrameRef.current = 0;
+    try {
+      localStorage.setItem(STORAGE_KEY_DISABLED, String(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const showContextMenuAtPosition = useCallback((x: number, y: number) => {
+    const menuWidth = 150;
+    const menuHeight = 80;
+    const padding = 8;
+    const adjustedX = Math.min(x, window.innerWidth - menuWidth - padding);
+    const adjustedY = Math.min(y, window.innerHeight - menuHeight - padding);
+    setContextMenuPos({
+      x: Math.max(padding, adjustedX),
+      y: Math.max(padding, adjustedY),
+    });
+    setShowContextMenu(true);
+  }, []);
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -271,23 +325,18 @@ export default function OnekoCat() {
 
   const handleSpriteChange = (type: SpriteType) => {
     setSpriteType(type);
-    localStorage.setItem(STORAGE_KEY_SPRITE, type);
+    try {
+      localStorage.setItem(STORAGE_KEY_SPRITE, type);
+    } catch {
+      // Ignore storage errors
+    }
     setShowContextMenu(false);
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const newDisabledState = !isDisabled;
-    setIsDisabled(newDisabledState);
-    if (newDisabledState) {
-      setIdleAnimation('sleeping');
-      setIdleAnimationFrame(0);
-    } else {
-      setIdleAnimation(null);
-      setIdleAnimationFrame(0);
-    }
-    localStorage.setItem(STORAGE_KEY_DISABLED, String(newDisabledState));
+    toggleDisabledState();
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -304,57 +353,24 @@ export default function OnekoCat() {
     }
   }, []);
 
-  const toggleDisabledState = useCallback(() => {
-    const newDisabledState = !isDisabled;
-    setIsDisabled(newDisabledState);
-    if (newDisabledState) {
-      setIdleAnimation('sleeping');
-      setIdleAnimationFrame(0);
-    } else {
-      setIdleAnimation(null);
-      setIdleAnimationFrame(0);
-    }
-    localStorage.setItem(STORAGE_KEY_DISABLED, String(newDisabledState));
-  }, [isDisabled]);
-
-  const showContextMenuAtPosition = useCallback((x: number, y: number) => {
-    const menuWidth = 150;
-    const menuHeight = 80;
-    const padding = 8;
-    
-    const adjustedX = Math.min(x, window.innerWidth - menuWidth - padding);
-    const adjustedY = Math.min(y, window.innerHeight - menuHeight - padding);
-    
-    setContextMenuPos({ 
-      x: Math.max(padding, adjustedX), 
-      y: Math.max(padding, adjustedY) 
-    });
-    setShowContextMenu(true);
-  }, []);
-
   const handleTouchStart = (e: React.TouchEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
     const touch = e.touches[0];
     const now = Date.now();
     const timeSinceLastTap = now - lastTapTime.current;
-    
     touchStartPos.current = { x: touch.clientX, y: touch.clientY };
-    
-    if (tapTimeoutRef.current) {
-      clearTimeout(tapTimeoutRef.current);
-    }
+
+    if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
     clearLongPressTimeout();
-    
+
     if (timeSinceLastTap < 300 && timeSinceLastTap > 0) {
       tapCount.current += 1;
     } else {
       tapCount.current = 1;
     }
-    
     lastTapTime.current = now;
-    
+
     if (tapCount.current === 2) {
       toggleDisabledState();
       tapCount.current = 0;
@@ -365,7 +381,7 @@ export default function OnekoCat() {
         }
         tapCount.current = 0;
       }, LONG_PRESS_DURATION);
-      
+
       tapTimeoutRef.current = setTimeout(() => {
         tapCount.current = 0;
       }, 300);
@@ -375,12 +391,11 @@ export default function OnekoCat() {
   const handleTouchMove = (e: React.TouchEvent) => {
     e.preventDefault();
     clearLongPressTimeout();
-    
     const touch = e.touches[0];
     if (touchStartPos.current) {
       const dx = touch.clientX - touchStartPos.current.x;
       const dy = touch.clientY - touchStartPos.current.y;
-      if (Math.sqrt(dx * dx + dy * dy) > 10) {
+      if (Math.hypot(dx, dy) > 10) {
         tapCount.current = 0;
       }
     }
@@ -392,8 +407,6 @@ export default function OnekoCat() {
     touchStartPos.current = null;
   };
 
-  // Hide on blog pages
-  const isBlogPage = pathname?.startsWith('/blog');
   if (!isVisible || isBlogPage) return null;
 
   const spriteImage = spriteType === 'cat' ? '/oneko.gif' : '/oneko-dog.gif';
@@ -413,14 +426,14 @@ export default function OnekoCat() {
           width: '32px',
           height: '32px',
           position: 'fixed',
+          left: 0,
+          top: 0,
           pointerEvents: 'auto',
           cursor: 'pointer',
           imageRendering: 'pixelated',
-          left: `${nekoPos.x - 16}px`,
-          top: `${nekoPos.y - 16}px`,
           zIndex: 9999,
           backgroundImage: `url(${spriteImage})`,
-          transition: 'transform 0.1s ease-out',
+          willChange: 'transform',
           filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
           opacity: isDisabled ? 0.5 : 1,
           touchAction: 'none',
@@ -447,6 +460,7 @@ export default function OnekoCat() {
           }}
         >
           <button
+            type="button"
             onClick={() => handleSpriteChange('cat')}
             style={{
               width: '100%',
@@ -460,20 +474,11 @@ export default function OnekoCat() {
               fontSize: '14px',
               fontFamily: 'inherit',
             }}
-            onMouseEnter={(e) => {
-              if (spriteType !== 'cat') {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (spriteType !== 'cat') {
-                e.currentTarget.style.background = 'transparent';
-              }
-            }}
           >
             Oneko Cat
           </button>
           <button
+            type="button"
             onClick={() => handleSpriteChange('dog')}
             style={{
               width: '100%',
@@ -486,16 +491,6 @@ export default function OnekoCat() {
               borderRadius: '4px',
               fontSize: '14px',
               fontFamily: 'inherit',
-            }}
-            onMouseEnter={(e) => {
-              if (spriteType !== 'dog') {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (spriteType !== 'dog') {
-                e.currentTarget.style.background = 'transparent';
-              }
             }}
           >
             OnlyCode Dog

@@ -6,6 +6,8 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
+    defaultStaleTime: 1000 * 60 * 5,
+    defaultPreloadStaleTime: 1000 * 60 * 5,
   });
 }
 

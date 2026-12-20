@@ -28,7 +28,7 @@
   background: var(--stamp); width: 76%; aspect-ratio: 1; left: 12%; bottom: 6%;
   border-radius: 50%; overflow: hidden;
 }
-.sun::after, .mat::after, .print-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('/noise.svg'); opacity: .55; mix-blend-mode: multiply; }
+.sun::after, .mat::after, .print-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('/images/noise.webp') repeat; opacity: .55; mix-blend-mode: multiply; }
 .bust { inset: 0; clip-path: ellipse(38% 40% at 50% 54%); }
 .founder .bust {
   clip-path: none;
@@ -102,7 +102,11 @@
 .modes button:hover { color: var(--foreground); }
 .modes button[aria-pressed="true"] { color: var(--background); }
 .modes button span { position: absolute; z-index: -1; inset: 0; background: var(--foreground); border-radius: inherit; }
-.chapter { padding-block: var(--space); }
+.modes button .mode-pill { animation: mode-pill-in .26s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes mode-pill-in { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+.tech-ticker-track { animation: tech-ticker-scroll 30s linear infinite; will-change: transform; }
+@keyframes tech-ticker-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.chapter { padding-block: var(--space); content-visibility: auto; contain-intrinsic-size: auto 580px; }
 .chapter + .chapter { border-top: 1px solid var(--line); }
 .chapter h3, .work h2, .case-file h3, .post-link h3 { font: 620 clamp(23px,2vw,30px)/1.14 var(--display); letter-spacing: -.045em; }
 .chapter :is(.principles,.services,.columns,.metrics,.history,.contact-copy) p, .final-call p, .chapter ul, .work p, .post-link p {

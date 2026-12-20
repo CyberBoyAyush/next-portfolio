@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   SiTypescript,
   SiReact,
@@ -49,18 +48,7 @@ const TechTicker = () => {
 
   return (
     <div className="w-full overflow-hidden relative py-4 sm:py-6 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-      <motion.div
-        className="flex gap-8 sm:gap-12 w-max"
-        style={{ willChange: "transform" }}
-        animate={{
-          x: ["0%", "-50%"],
-        }}
-        transition={{
-          duration: 30,
-          ease: "linear",
-          repeat: Infinity,
-        }}
-      >
+      <div className="tech-ticker-track flex gap-8 sm:gap-12 w-max">
         {[...techs, ...techs].map((tech, index) => (
           <div
             key={`${tech.name}-${index}`}
@@ -70,15 +58,15 @@ const TechTicker = () => {
               <tech.icon />
             </div>
             <span className={`text-sm sm:text-base font-medium transition-colors whitespace-nowrap ${
-              isLight 
-                ? 'text-gray-500 group-hover:text-gray-700' 
+              isLight
+                ? 'text-gray-500 group-hover:text-gray-700'
                 : 'text-gray-400 group-hover:text-gray-200'
             }`}>
               {tech.name}
             </span>
           </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };

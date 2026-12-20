@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   SiJavascript, SiTypescript, SiReact,
   SiNextdotjs, SiNodedotjs, SiMongodb, SiTailwindcss,
@@ -103,54 +102,37 @@ const SkillItem = ({ tech, isLight }: { tech: typeof techStack[0]; isLight: bool
   const isRedis = tech.id === 'redis';
 
   return (
-    <div 
-      className="relative flex items-center justify-center"
+    <div
+      className="relative flex items-center justify-center group"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <motion.div
-        whileHover={{ 
-          scale: 1.2, 
-          y: -5,
-          transition: { duration: 0.2 } 
-        }}
-        className="p-2 sm:p-3 cursor-pointer transition-all duration-300"
-      >
-        <Icon 
+      <div className="p-2 sm:p-3 cursor-pointer transition-transform duration-200 ease-out hover:scale-120 hover:-translate-y-1.5">
+        <Icon
           className={`transition-colors duration-300 ${isHovered ? '' : isLight ? 'text-gray-400' : 'text-gray-600'} ${
-            isRedis 
-              ? 'w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16' 
+            isRedis
+              ? 'w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16'
               : 'w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12'
           }`}
           style={{ color: isHovered ? color : undefined }}
         />
-        
+
         {isHovered && (
-          <motion.div
-            layoutId="glow"
-            className="absolute inset-0 blur-2xl -z-10 opacity-20"
+          <div
+            className="absolute inset-0 blur-2xl -z-10 opacity-20 transition-opacity duration-200"
             style={{ backgroundColor: color }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.2 }}
-            exit={{ opacity: 0 }}
           />
         )}
-      </motion.div>
+      </div>
 
-      <AnimatePresence>
-        {isHovered && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.8, x: "-50%" }}
-            animate={{ opacity: 1, y: -15, scale: 1, x: "-50%" }}
-            exit={{ opacity: 0, y: 10, scale: 0.8, x: "-50%" }}
-            transition={{ duration: 0.2 }}
-            className={`absolute -top-8 left-1/2 z-50 px-3 py-1.5 rounded-lg border backdrop-blur-md text-xs font-medium whitespace-nowrap shadow-xl pointer-events-none ${isLight ? 'border-gray-200 bg-white/90 text-gray-800' : 'border-white/10 bg-gray-900/90 text-white'}`}
-          >
-            {tech.name}
-            <div className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 border-r border-b ${isLight ? 'bg-white/90 border-gray-200' : 'bg-gray-900/90 border-white/10'}`} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isHovered && (
+        <div
+          className={`absolute -top-8 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-lg border backdrop-blur-md text-xs font-medium whitespace-nowrap shadow-xl pointer-events-none enter ${isLight ? 'border-gray-200 bg-white/90 text-gray-800' : 'border-white/10 bg-gray-900/90 text-white'}`}
+        >
+          {tech.name}
+          <div className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 border-r border-b ${isLight ? 'bg-white/90 border-gray-200' : 'bg-gray-900/90 border-white/10'}`} />
+        </div>
+      )}
     </div>
   );
 };
@@ -174,7 +156,7 @@ const Skills = () => {
             <SkillItem key={tech.id} tech={tech} isLight={isLight ?? false} />
           ))}
         </div>
-        
+
         <div className="mt-16 text-center">
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm transition-colors ${isLight ? 'bg-gray-100 border-gray-200 text-gray-500 hover:text-gray-700' : 'bg-white/5 border-white/5 text-gray-500 hover:text-gray-300'}`}>
             <Code size={14} />

@@ -1,14 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { getFeaturedBlogsServer } from '@/lib/blog-functions';
 import Hero from '@/components/hero';
-import Skills from '@/components/skills';
-import ProjectsClient from '@/components/projects-client';
-import Experience from '@/components/experience';
-import CodingStats from '@/components/coding-stats';
-import Contact from '@/components/contact';
-import BlogsClient from '@/components/blogs-client';
 import FounderHome from '@/components/founder/founder-home';
 import { useAudienceSafe, type Audience } from '@/context/audience-provider';
+
+const EngineerSections = lazy(() => import('@/components/engineer-home'));
 
 interface HomeSearch {
   for?: 'founders' | 'engineers';
@@ -25,6 +22,16 @@ function normalizeAudienceParam(value: unknown): HomeSearch['for'] {
 export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
     for: normalizeAudienceParam(search.for),
+  }),
+  head: () => ({
+    links: [
+      {
+        rel: 'preload',
+        as: 'image',
+        href: '/images/ayush-print.webp',
+        fetchPriority: 'high',
+      },
+    ],
   }),
   loader: () => getFeaturedBlogsServer(),
   component: Home,
@@ -51,12 +58,9 @@ function Home() {
   return (
     <>
       <Hero />
-      <Skills />
-      <Experience />
-      <ProjectsClient featured />
-      {blogs.length > 0 && <BlogsClient featured blogs={blogs.slice(0, 2).map(({ slug, frontmatter }) => ({ slug, ...frontmatter }))} />}
-      <CodingStats />
-      <Contact />
+      <Suspense fallback={null}>
+        <EngineerSections blogs={blogs} />
+      </Suspense>
     </>
   );
 }

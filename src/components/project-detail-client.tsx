@@ -26,8 +26,8 @@ export default function ProjectDetailClient({ project }: { project: Project }) {
           <ProjectLinks project={project} />
         </div>
         {project.videoUrl
-          ? <iframe src={project.videoUrl} title={`${project.title} demo video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-          : <ProjectArt {...project} />}
+          ? <iframe src={project.videoUrl} title={`${project.title} demo video`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          : <ProjectArt {...project} eager />}
       </header>
       <div className="case-file">
         <aside>

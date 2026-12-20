@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  IconBrandGithub,
-  IconStarFilled,
-  IconGitFork,
-  IconUsers,
-  IconBook,
-  IconExternalLink,
-} from "@tabler/icons-react";
+  Github,
+  Star,
+  GitFork,
+  Users,
+  BookOpen,
+  ExternalLink,
+} from "lucide-react";
 import Image from "@/components/image";
 import { getContributions, type ContributionDays } from "@/lib/contributions";
 import "./contributions.css";
@@ -85,7 +85,7 @@ export const GitHubStatsCard = ({ stats }: StatsCardProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <IconBrandGithub size={16} stroke={1.8} className="text-[var(--soft)]" />
+              <Github size={16} strokeWidth={1.8} className="text-[var(--soft)]" />
               <span className="text-base sm:text-lg font-bold truncate">
                 {stats.name ?? stats.username}
               </span>
@@ -97,7 +97,7 @@ export const GitHubStatsCard = ({ stats }: StatsCardProps) => {
               className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-mono transition-colors text-[var(--muted)] hover:text-[var(--accent)]"
             >
               @{stats.username}
-              <IconExternalLink size={11} stroke={2} />
+              <ExternalLink size={11} strokeWidth={2} />
             </a>
           </div>
           <div className="hidden sm:block text-right text-[11px] font-mono text-[var(--muted)]">
@@ -107,10 +107,10 @@ export const GitHubStatsCard = ({ stats }: StatsCardProps) => {
 
         {/* Number tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          <NumberTile icon={<IconStarFilled size={14} />} value={stats.totalStars} label="Total stars" />
-          <NumberTile icon={<IconBook size={14} stroke={2} />} value={stats.publicRepos} label="Public repos" />
-          <NumberTile icon={<IconUsers size={14} stroke={2} />} value={stats.followers} label="Followers" />
-          <NumberTile icon={<IconGitFork size={14} stroke={2} />} value={stats.totalForks} label="Forks earned" />
+          <NumberTile icon={<Star size={14} fill="currentColor" />} value={stats.totalStars} label="Total stars" />
+          <NumberTile icon={<BookOpen size={14} strokeWidth={2} />} value={stats.publicRepos} label="Public repos" />
+          <NumberTile icon={<Users size={14} strokeWidth={2} />} value={stats.followers} label="Followers" />
+          <NumberTile icon={<GitFork size={14} strokeWidth={2} />} value={stats.totalForks} label="Forks earned" />
         </div>
 
         {/* Language breakdown */}
@@ -227,22 +227,35 @@ function Calendar({ days }: { days: ContributionDays }) {
   );
 }
 
-export function ContributionGraphTile() {
-  const [days, setDays] = useState<ContributionDays | null>();
+let cachedContributions: ContributionDays | null | undefined;
+let cachedStats: GitHubStatsResponse | null = null;
+
+export function ContributionGraphTile({ active = true }: { active?: boolean }) {
+  const [days, setDays] = useState<ContributionDays | null | undefined>(() => cachedContributions);
+
   useEffect(() => {
+    if (!active || cachedContributions !== undefined) return;
     const controller = new AbortController();
     getContributions({ signal: controller.signal })
-      .then(setDays)
-      .catch(() => { if (!controller.signal.aborted) setDays(null); });
+      .then((result) => {
+        cachedContributions = result;
+        setDays(result);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          cachedContributions = null;
+          setDays(null);
+        }
+      });
     return () => controller.abort();
-  }, []);
+  }, [active]);
 
   return (
     <section className="contribution-card" aria-label="GitHub contribution calendar">
       <div className="contribution-heading">
         <h3>{days ? `${days.reduce((sum, day) => sum + day.count, 0).toLocaleString("en-US")} contributions in the last year` : "GitHub contributions"}</h3>
         <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noopener noreferrer">
-          <IconBrandGithub size={16} /> @{GITHUB_USERNAME} <IconExternalLink size={13} />
+          <Github size={16} /> @{GITHUB_USERNAME} <ExternalLink size={13} />
         </a>
       </div>
       {days ? <Calendar days={days} /> : (
@@ -269,16 +282,39 @@ export const GitHubStatsLoadingSkeleton = () => (
   </div>
 );
 
-/**
- * Hook that fetches GitHub stats from /api/github-stats once on mount.
- * Returns `{ stats, errored }` — at most one is set at any time.
- * On the loading state both are null.
- */
-export function useGitHubStats(): { stats: GitHubStatsResponse | null; errored: boolean } {
-  const [stats, setStats] = useState<GitHubStatsResponse | null>(null);
+export function useNearViewport(rootMargin = "400px") {
+  const ref = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    if (near) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near, rootMargin]);
+
+  return { ref, near };
+}
+
+export function useGitHubStats(active = true): { stats: GitHubStatsResponse | null; errored: boolean } {
+  const [stats, setStats] = useState<GitHubStatsResponse | null>(() => cachedStats);
   const [errored, setErrored] = useState(false);
 
   useEffect(() => {
+    if (!active || cachedStats) return;
     let cancelled = false;
     const ac = new AbortController();
     (async () => {
@@ -286,7 +322,10 @@ export function useGitHubStats(): { stats: GitHubStatsResponse | null; errored: 
         const res = await fetch("/api/github-stats", { signal: ac.signal });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         const data = (await res.json()) as GitHubStatsResponse;
-        if (!cancelled) setStats(data);
+        if (!cancelled) {
+          cachedStats = data;
+          setStats(data);
+        }
       } catch (err) {
         if (cancelled) return;
         if (err instanceof Error && err.name === "AbortError") return;
@@ -297,7 +336,7 @@ export function useGitHubStats(): { stats: GitHubStatsResponse | null; errored: 
       cancelled = true;
       ac.abort();
     };
-  }, []);
+  }, [active]);
 
   return { stats, errored };
 }

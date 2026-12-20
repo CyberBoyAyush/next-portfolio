@@ -1,5 +1,5 @@
 import { ArrowRight, Mail } from 'lucide-react';
-import { SiX } from 'react-icons/si';
+import { XIcon } from '../brand-icons';
 import { useAudience } from '@/context/audience-provider';
 import { Schedule } from '../hero';
 
@@ -22,7 +22,7 @@ export default function FounderContact() {
         </ul>
         <div className="actions">
           <Schedule>Schedule on Cal.com</Schedule>
-          <a className="text-link" href="/x"><SiX size={16} />DM me on X</a>
+          <a className="text-link" href="/x"><XIcon size={16} />DM me on X</a>
           <a className="text-link" href="mailto:hi@aysh.me"><Mail size={17} />hi@aysh.me</a>
         </div>
         <button className="text-link" onClick={() => { setAudience('engineer'); window.scrollTo({ top: 0, behavior: 'instant' }); }}>

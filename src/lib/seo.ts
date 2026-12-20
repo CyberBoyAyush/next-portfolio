@@ -1,5 +1,7 @@
-import type { BlogPost } from '@/types/blog';
+import type { BlogFrontmatter } from '@/types/blog';
 import type { Project } from '@/data/projects';
+import geistLatinUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import bricolageLatinUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 
 export const siteUrl = 'https://aysh.me';
 export const siteName = 'Ayush Sharma Portfolio';
@@ -56,10 +58,8 @@ export function rootHead() {
       { name: 'cc:attributionURL', content: siteUrl },
     ],
     links: [
-      { rel: 'preconnect', href: 'https://1kf0b6y5pd.ufs.sh', crossOrigin: 'anonymous' as const },
-      { rel: 'dns-prefetch', href: 'https://1kf0b6y5pd.ufs.sh' },
-      { rel: 'preconnect', href: 'https://res.cloudinary.com', crossOrigin: 'anonymous' as const },
-      { rel: 'dns-prefetch', href: 'https://res.cloudinary.com' },
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: geistLatinUrl, crossOrigin: 'anonymous' as const },
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: bricolageLatinUrl, crossOrigin: 'anonymous' as const },
       { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon/favicon.png?v=aysh' },
       { rel: 'apple-touch-icon', sizes: '512x512', href: '/icon.png?v=aysh' },
       { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/ayush.svg?v=aysh' },
@@ -91,7 +91,7 @@ export function blogListHead() {
   };
 }
 
-export function blogHead(blog: BlogPost) {
+export function blogHead(blog: { slug: string; frontmatter: BlogFrontmatter }) {
   const image = blog.frontmatter.imageUrl;
   return {
     meta: [
@@ -111,7 +111,11 @@ export function blogHead(blog: BlogPost) {
       { name: 'twitter:description', content: blog.frontmatter.description },
       { name: 'twitter:creator', content: '@cyberboyayush' },
     ],
-    links: [{ rel: 'canonical', href: `${siteUrl}/blogs/${blog.slug}` }],
+    links: [
+      { rel: 'canonical', href: `${siteUrl}/blogs/${blog.slug}` },
+      { rel: 'preconnect', href: 'https://1kf0b6y5pd.ufs.sh', crossOrigin: 'anonymous' as const },
+      { rel: 'dns-prefetch', href: 'https://1kf0b6y5pd.ufs.sh' },
+    ],
   };
 }
 

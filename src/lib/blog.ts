@@ -5,18 +5,28 @@ import { BlogPost, BlogFrontmatter } from '@/types/blog';
 
 const blogsDirectory = path.join(process.cwd(), 'src/data/blogs');
 
+let cachedSlugs: string[] | null = null;
+const blogCache = new Map<string, BlogPost | null>();
+let cachedAllBlogs: BlogPost[] | null = null;
+let cachedFeaturedBlogs: BlogPost[] | null = null;
+
 export function getAllBlogSlugs(): string[] {
+  if (cachedSlugs) return cachedSlugs;
   try {
     const fileNames = fs.readdirSync(blogsDirectory);
-    return fileNames
+    cachedSlugs = fileNames
       .filter((fileName) => fileName.endsWith('.mdx'))
       .map((fileName) => fileName.replace(/\.mdx$/, ''));
+    return cachedSlugs;
   } catch {
     return [];
   }
 }
 
 export function getBlogBySlug(slug: string): BlogPost | null {
+  if (blogCache.has(slug)) {
+    return blogCache.get(slug) ?? null;
+  }
   try {
     const fullPath = path.join(blogsDirectory, `${slug}.mdx`);
     const fileContents = fs.readFileSync(fullPath, 'utf8');
@@ -28,19 +38,23 @@ export function getBlogBySlug(slug: string): BlogPost | null {
       date: data.date instanceof Date ? data.date.toISOString() : data.date,
     } as BlogFrontmatter;
 
-    return {
+    const post: BlogPost = {
       slug,
       frontmatter,
       content,
     };
+    blogCache.set(slug, post);
+    return post;
   } catch {
+    blogCache.set(slug, null);
     return null;
   }
 }
 
 export function getAllBlogs(): BlogPost[] {
+  if (cachedAllBlogs) return cachedAllBlogs;
   const slugs = getAllBlogSlugs();
-  const blogs = slugs
+  cachedAllBlogs = slugs
     .map((slug) => getBlogBySlug(slug))
     .filter((blog): blog is BlogPost => blog !== null && !blog.frontmatter.isHidden)
     .sort((a, b) => {
@@ -49,11 +63,13 @@ export function getAllBlogs(): BlogPost[] {
       return dateB - dateA; // Sort by date descending (newest first)
     });
 
-  return blogs;
+  return cachedAllBlogs;
 }
 
 export function getFeaturedBlogs(): BlogPost[] {
-  return getAllBlogs().filter((blog) => blog.frontmatter.featured);
+  if (cachedFeaturedBlogs) return cachedFeaturedBlogs;
+  cachedFeaturedBlogs = getAllBlogs().filter((blog) => blog.frontmatter.featured);
+  return cachedFeaturedBlogs;
 }
 
 export function getRelatedBlogs(currentSlug: string, tags: string[], limit = 3): BlogPost[] {

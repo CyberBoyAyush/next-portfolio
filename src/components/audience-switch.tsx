@@ -1,5 +1,4 @@
 import { Code2, Layers } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useAudience } from '@/context/audience-provider';
 
 const options = [
@@ -14,8 +13,8 @@ export default function AudienceSwitch({ founder }: { founder: boolean }) {
       {options.map(({ id, label, icon: Icon, tip }) => {
         const active = founder === (id === 'founder');
         return (
-          <button aria-pressed={active} key={id} title={tip} onClick={() => setAudience(id)}>
-            {active && <motion.span layoutId="audience" transition={{ type: 'spring', bounce: .14, duration: .45 }} />}
+          <button type="button" aria-pressed={active} key={id} title={tip} onClick={() => setAudience(id)}>
+            {active && <span className="mode-pill" aria-hidden="true" />}
             <Icon size={15} />{label}
           </button>
         );

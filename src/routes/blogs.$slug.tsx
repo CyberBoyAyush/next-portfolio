@@ -1,13 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import ReactMarkdown from 'react-markdown';
-import rehypeHighlight from 'rehype-highlight';
-import rehypeSlug from 'rehype-slug';
-import remarkGfm from 'remark-gfm';
 import { getBlogPageDataServer } from '@/lib/blog-functions';
 import { blogHead, siteUrl } from '@/lib/seo';
-import CodeBlock from '@/components/code-block';
-import { LinkWithPreview } from '@/components/link-with-preview';
-import { BlogImage } from '@/components/blog-image';
+import BlogArticleBody from '@/components/blog-interactive';
 import CopyMarkdownButton from '@/components/copy-markdown-button';
 import BlogContent, { BlogProvider, BlogFontWrapper, BlogFloatingControls } from '@/components/blog-content-wrapper';
 import BlogShareButton from '@/components/blog-share-button';
@@ -23,7 +17,6 @@ import {
   BlogCoverImage,
   BlogMobileBottomBar,
 } from '@/components/blog-page-wrapper';
-import '@/styles/blog-content.css';
 
 export const Route = createFileRoute('/blogs/$slug')({
   loader: ({ params }) => {
@@ -35,8 +28,8 @@ export const Route = createFileRoute('/blogs/$slug')({
 });
 
 function BlogPost() {
-  const { blog, relatedBlogs, headings } = Route.useLoaderData();
-  const { slug, frontmatter, content } = blog;
+  const { blog, html, relatedBlogs, headings } = Route.useLoaderData();
+  const { slug, frontmatter, wordCount } = blog;
   const blogUrl = `${siteUrl}/blogs/${slug}`;
 
   const jsonLd = {
@@ -58,7 +51,7 @@ function BlogPost() {
     keywords: frontmatter.tags.join(', '),
     articleSection: 'Technology',
     inLanguage: 'en-US',
-    wordCount: content.split(/\s+/).length,
+    wordCount,
   };
 
   const breadcrumbJsonLd = {
@@ -82,10 +75,10 @@ function BlogPost() {
               <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
                 <BlogBackButton href="/blogs" />
                 <div className="hidden sm:block">
-                  <CopyMarkdownButton content={content} frontmatter={frontmatter} />
+                  <CopyMarkdownButton slug={slug} frontmatter={frontmatter} />
                 </div>
                 <BlogFloatingControls>
-                  <CopyMarkdownButton content={content} frontmatter={frontmatter} orientation="vertical" />
+                  <CopyMarkdownButton slug={slug} frontmatter={frontmatter} orientation="vertical" />
                 </BlogFloatingControls>
               </div>
 
@@ -105,33 +98,9 @@ function BlogPost() {
                   <div className="lg:hidden mb-8">
                     <TableOfContents headings={headings} />
                   </div>
-                  <div className="prose prose-invert prose-base sm:prose-lg max-w-none">
-                    <BlogContent>
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        rehypePlugins={[rehypeHighlight, rehypeSlug]}
-                        components={{
-                          pre: ({ children, ...props }) => (
-                            <CodeBlock>
-                              <pre {...props}>{children}</pre>
-                            </CodeBlock>
-                          ),
-                          a: ({ href, children, ...props }) => (
-                            <LinkWithPreview href={href ?? '#'} {...props}>
-                              {children}
-                            </LinkWithPreview>
-                          ),
-                          img: ({ src, alt, ...props }) => {
-                            const safeSrc = typeof src === 'string' ? src : '';
-                            if (!safeSrc) return null;
-                            return <BlogImage src={safeSrc} alt={alt ?? ''} {...props} />;
-                          },
-                        }}
-                      >
-                        {content}
-                      </ReactMarkdown>
-                    </BlogContent>
-                  </div>
+                  <BlogContent>
+                    <BlogArticleBody html={html} />
+                  </BlogContent>
                 </div>
               </div>
 

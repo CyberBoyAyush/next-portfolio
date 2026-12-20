@@ -1,9 +1,7 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "./terminal.css";
+@source not "../data/blogs";
+@source not "../../docs";
+@import "./fonts.css";
 @import "./home.css";
 @import "./archive.css";
 @import "./chat.css";
@@ -31,7 +29,7 @@ body {
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 100;
-  background: url('/noise.svg') repeat; opacity: .038; pointer-events: none;
+  background: url('/images/noise.webp') repeat; opacity: .038; pointer-events: none;
 }
 .font-geist { font-family: var(--font-geist-sans); }
 .font-jetbrains { font-family: var(--font-jetbrains-mono); }

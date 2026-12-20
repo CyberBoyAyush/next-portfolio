@@ -38,6 +38,12 @@ export interface GitHubStatsResponse {
 }
 
 const USERNAME = 'cyberboyayush';
+const CACHE_TTL_MS = 15 * 60_000;
+const ERROR_BACKOFF_MS = 60_000;
+
+let cachedStats: GitHubStatsResponse | null = null;
+let refreshAfter = 0;
+let inflight: Promise<GitHubStatsResponse> | null = null;
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url, {
@@ -45,6 +51,7 @@ async function fetchJson<T>(url: string): Promise<T> {
       Accept: 'application/vnd.github.v3+json',
       'User-Agent': 'aysh-me-portfolio',
     },
+    signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status}: ${res.statusText}`);
@@ -53,8 +60,6 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 const PER_PAGE = 100;
-// Hard cap on pages to keep the unauthenticated rate-limit budget safe.
-// 5 pages × 100 repos = 500 owner repos, which is well beyond Ayush's current 73.
 const MAX_REPO_PAGES = 5;
 
 async function fetchAllOwnerRepos(): Promise<GitHubRepo[]> {
@@ -69,7 +74,7 @@ async function fetchAllOwnerRepos(): Promise<GitHubRepo[]> {
   return all;
 }
 
-async function getStats(): Promise<GitHubStatsResponse> {
+async function fetchFreshStats(): Promise<GitHubStatsResponse> {
   const [user, repos] = await Promise.all([
     fetchJson<GitHubUser>(`https://api.github.com/users/${USERNAME}`),
     fetchAllOwnerRepos(),
@@ -106,6 +111,30 @@ async function getStats(): Promise<GitHubStatsResponse> {
   };
 }
 
+async function getStats(): Promise<GitHubStatsResponse> {
+  const now = Date.now();
+  if (cachedStats && now < refreshAfter) {
+    return cachedStats;
+  }
+  if (!inflight) {
+    inflight = fetchFreshStats()
+      .then((stats) => {
+        cachedStats = stats;
+        refreshAfter = Date.now() + CACHE_TTL_MS;
+        return stats;
+      })
+      .catch((err) => {
+        refreshAfter = Date.now() + ERROR_BACKOFF_MS;
+        if (cachedStats) return cachedStats;
+        throw err;
+      })
+      .finally(() => {
+        inflight = null;
+      });
+  }
+  return inflight;
+}
+
 export const Route = createFileRoute('/api/github-stats')({
   server: {
     handlers: {
@@ -114,8 +143,6 @@ export const Route = createFileRoute('/api/github-stats')({
           const stats = await getStats();
           return Response.json(stats, {
             headers: {
-              // Cache for 1 hour at the edge / shared caches, allow stale-while-revalidate.
-              // Overrides Nitro's default `Cache-Control: no-store, max-age=0` for /api/**.
               'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
             },
           });

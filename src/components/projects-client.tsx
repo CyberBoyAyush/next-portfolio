@@ -20,7 +20,7 @@ export default function ProjectsClient({ featured = false }: { featured?: boolea
         <span className="caption" aria-live="polite">{String(shown.length).padStart(2, '0')} projects</span>
       </div>
       <div className="work-grid" key={filter}>
-        {shown.map(project => <ProjectCard key={project.id} project={project} />)}
+        {shown.map((project, index) => <ProjectCard key={project.id} project={project} eager={!featured && index < 2} />)}
       </div>
       {featured && <Link className="pill all" href="/projects">View All Projects <ArrowUpRight size={18} /></Link>}
     </section>

@@ -9,7 +9,7 @@ export default function Experience() {
       {getAllExperiences().map(experience => (
         <div className="split history" key={experience.id}>
           <div>
-            <h3>{experience.logo && <img width="38" height="38" src={experience.logo} alt="" />}{experience.company}</h3>
+            <h3>{experience.logo && <img width="38" height="38" src={experience.logo} alt="" loading="lazy" decoding="async" />}{experience.company}</h3>
             <span className="caption">{experience.current && 'Current · '}{experience.duration}</span>
             {experience.roles?.map(role => (
               <div key={role.title} className="role">

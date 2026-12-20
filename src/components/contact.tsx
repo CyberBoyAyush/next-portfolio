@@ -1,11 +1,26 @@
 'use client';
 
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { motion, useInView } from 'framer-motion';
 import { Terminal, Mail, Send, ArrowRight, MessageSquare, RotateCcw, Phone, Calendar } from 'lucide-react';
-import { getCalApi } from "@calcom/embed-react";
+import { openCalModal, prefetchCal } from '@/lib/cal';
 import SectionHeading from './section-heading';
 import { useThemeSafe } from './theme-provider';
+import '@/styles/terminal.css';
+
+function TerminalClock({ isLight }: { isLight: boolean }) {
+  const [time, setTime] = useState('--:--:-- --');
+  useEffect(() => {
+    const update = () => setTime(new Date().toLocaleTimeString());
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, []);
+  return (
+    <div className={`text-sm font-mono ${isLight ? 'text-green-600' : 'text-green-400'}`}>
+      {time}
+    </div>
+  );
+}
 
 type CommandType = {
   command: string;
@@ -29,17 +44,9 @@ const Contact = () => {
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: true });
   const themeContext = useThemeSafe();
   const theme = themeContext?.theme ?? 'dark';
   const isLight = theme === 'light';
-
-  useEffect(() => {
-    (async function () {
-      const cal = await getCalApi({ namespace: "30min" });
-      cal("ui", { theme: theme, hideEventTypeDetails: false, layout: "month_view" });
-    })();
-  }, [theme]);
 
   const getInitialCommandHistory = useCallback((): CommandType[] => [{
     command: '',
@@ -71,7 +78,7 @@ const Contact = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [typingText, setTypingText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [time, setTime] = useState({ date: '', time: '' });
+  const [loginDate, setLoginDate] = useState('');
   const [isSimpleMode, setIsSimpleMode] = useState(false);
   const [simpleForm, setSimpleForm] = useState({
     name: '',
@@ -423,18 +430,8 @@ Please fill in all fields before sending.`;
   };
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime({
-        date: now.toLocaleDateString(),
-        time: now.toLocaleTimeString()
-      });
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-
-    return () => clearInterval(interval);
+    const now = new Date();
+    setLoginDate(`${now.toLocaleDateString()} ${now.toLocaleTimeString()}`);
   }, []);
 
   return (
@@ -449,11 +446,10 @@ Please fill in all fields before sending.`;
 
         {/* Toggle Button */}
         <div className="flex justify-center mb-8">
-          <motion.button
+          <button
+            type="button"
             onClick={() => setIsSimpleMode(!isSimpleMode)}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className={`group flex items-center gap-3 px-6 py-3 backdrop-blur-sm transition-all duration-300 border ${
+            className={`group flex items-center gap-3 px-6 py-3 backdrop-blur-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] border ${
               isLight 
                 ? 'bg-white/80 hover:bg-gray-50 border-gray-200 hover:border-gray-300' 
                 : 'bg-gray-900/50 hover:bg-gray-800/60 border-gray-700/50 hover:border-gray-600/50'
@@ -475,18 +471,13 @@ Please fill in all fields before sending.`;
               </>
             )}
             <RotateCcw size={16} className={`transition-colors ${isLight ? 'text-gray-400 group-hover:text-gray-600' : 'text-gray-500 group-hover:text-gray-300'}`} />
-          </motion.button>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           {isSimpleMode ? (
             /* Minimal Simple Form Mode */
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="md:col-span-2"
-            >
+            <div className="md:col-span-2 terminal-fade-in">
               <div className={`backdrop-blur-sm border shadow-xl overflow-hidden ${
                 isLight 
                   ? 'bg-white/80 border-gray-200' 
@@ -566,12 +557,10 @@ Please fill in all fields before sending.`;
                   </div>
 
                   {/* Submit Button */}
-                  <motion.button
+                  <button
                     type="submit"
                     disabled={simpleFormStatus === 'submitting'}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                    className={`w-full py-3 px-4 font-medium transition-colors duration-200 flex items-center justify-center gap-2 disabled:cursor-not-allowed ${
+                    className={`w-full py-3 px-4 font-medium transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 disabled:cursor-not-allowed ${
                       isLight 
                         ? 'bg-gray-800 hover:bg-gray-700 disabled:bg-gray-400 text-white' 
                         : 'bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 text-white'
@@ -588,47 +577,38 @@ Please fill in all fields before sending.`;
                         Send Message
                       </>
                     )}
-                  </motion.button>
+                  </button>
 
                   {/* Status Messages */}
                   {simpleFormStatus === 'success' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`p-3 border text-sm text-center ${
+                    <div
+                      className={`p-3 border text-sm text-center terminal-fade-in ${
                         isLight 
                           ? 'bg-green-50 border-green-200 text-green-700' 
                           : 'bg-gray-800/50 border-gray-700/50 text-gray-300'
                       }`}
                     >
                       ✓ Message sent successfully! I&apos;ll get back to you soon.
-                    </motion.div>
+                    </div>
                   )}
 
                   {simpleFormStatus === 'error' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`p-3 border text-sm text-center ${
+                    <div
+                      className={`p-3 border text-sm text-center terminal-fade-in ${
                         isLight 
                           ? 'bg-red-50 border-red-200 text-red-700' 
                           : 'bg-gray-800/50 border-gray-700/50 text-gray-300'
                       }`}
                     >
                       ✗ Failed to send message. Please try again.
-                    </motion.div>
+                    </div>
                   )}
                 </form>
               </div>
-            </motion.div>
+            </div>
           ) : (
             /* Terminal Mode */
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="md:col-span-2"
-            >
+            <div className="md:col-span-2 terminal-fade-in">
               <div className={`backdrop-blur-sm border shadow-xl overflow-hidden ${
                 isLight 
                   ? 'bg-white/80 border-gray-200' 
@@ -644,9 +624,7 @@ Please fill in all fields before sending.`;
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </div>
                   <div className={`flex-1 text-center text-sm font-mono ${isLight ? 'text-gray-600' : 'text-gray-400'}`}>Terminal — contact.sh</div>
-                  <div className={`text-sm font-mono ${isLight ? 'text-green-600' : 'text-green-400'}`}>
-                    {time.time || '--:--:-- --'}
-                  </div>
+                  <TerminalClock isLight={isLight} />
                   <Terminal size={18} className={isLight ? 'text-gray-500' : 'text-gray-400'} />
                 </div>
 
@@ -660,7 +638,7 @@ Please fill in all fields before sending.`;
                 >
                   {/* Intro animation text */}
                   <div className={`mb-2 ${isLight ? 'text-green-600' : 'text-green-400'}`}>
-                    Last login: {time.date} {time.time}</div>
+                    Last login: {loginDate}</div>
                   <div className={`mb-4 border-b pb-2 ${isLight ? 'text-gray-600 border-gray-200' : 'text-gray-300 border-gray-800'}`}>
                     <span className={`font-bold ${isLight ? 'text-green-600' : 'text-green-500'}`}>Portfolio Terminal</span> v1.0.0 - Type <span className={isLight ? 'text-yellow-600' : 'text-yellow-400'}>help</span> for available commands
                   </div>
@@ -755,110 +733,98 @@ Please fill in all fields before sending.`;
                   }`}>
                     <div className={`w-full text-xs mb-2 ${isLight ? 'text-gray-500' : 'text-gray-500'}`}>Available commands:</div>
                     {!formState.name && (
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                      <button
+                        type="button"
                         onClick={() => executeCommand('name')}
-                        className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                        className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                           isLight 
                             ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                             : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                         }`}
                       >
                         <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> name
-                      </motion.button>
+                      </button>
                     )}
                     {!formState.email && (
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                      <button
+                        type="button"
                         onClick={() => executeCommand('email')}
-                        className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                        className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                           isLight 
                             ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                             : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                         }`}
                       >
                         <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> email
-                      </motion.button>
+                      </button>
                     )}
                     {!formState.message && (
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                      <button
+                        type="button"
                         onClick={() => executeCommand('message')}
-                        className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                        className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                           isLight 
                             ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                             : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                         }`}
                       >
                         <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> message
-                      </motion.button>
+                      </button>
                     )}
                     {formState.name && formState.email && formState.message && (
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                      <button
+                        type="button"
                         onClick={() => executeCommand('send')}
-                        className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                        className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                           isLight 
                             ? 'bg-gray-800 hover:bg-gray-700 text-white border-gray-700' 
                             : 'bg-gray-700/50 hover:bg-gray-600/80 text-white border-gray-600/50'
                         }`}
                       >
                         <span className={isLight ? 'text-green-400' : 'text-green-400'}>$</span> send
-                      </motion.button>
+                      </button>
                     )}
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    <button
+                      type="button"
                       onClick={() => executeCommand('status')}
-                      className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                      className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                         isLight 
                           ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                           : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                       }`}
                     >
                       <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> status
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => executeCommand('help')}
-                      className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                      className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                         isLight 
                           ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                           : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                       }`}
                     >
                       <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> help
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => executeCommand('clear')}
-                      className={`px-3 py-1.5 text-xs border transition-colors duration-200 flex items-center gap-1 ${
+                      className={`px-3 py-1.5 text-xs border transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 ${
                         isLight 
                           ? 'bg-white hover:bg-gray-100 text-gray-700 border-gray-200' 
                           : 'bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 border-gray-700/50'
                       }`}
                     >
                       <span className={isLight ? 'text-gray-400' : 'text-gray-400'}>$</span> clear
-                    </motion.button>
+                    </button>
                   </div>
                 )}
               </div>
-            </motion.div>
+            </div>
           )}
 
           {/* Enhanced Contact Information Sidebar */}
-          <motion.div
-            initial={{ opacity: 0, x: 10 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.25, delay: 0.1 }}
-            className="flex flex-col justify-between"
-          >
+          <div className="flex flex-col justify-between terminal-fade-in">
             <div className="space-y-6">
               <div>
                 <h3 className={`text-xl font-semibold mb-4 ${isLight ? 'text-gray-900' : 'text-white'}`}>Contact Information</h3>
@@ -905,9 +871,10 @@ Please fill in all fields before sending.`;
                 </div>
 
                 <button
-                  data-cal-namespace="30min"
-                  data-cal-link="cyberboyayush/30min"
-                  data-cal-config={`{"layout":"month_view","theme":"${theme}"}`}
+                  type="button"
+                  onPointerEnter={() => prefetchCal(theme)}
+                  onFocus={() => prefetchCal(theme)}
+                  onClick={() => void openCalModal(theme)}
                   className={`w-full flex items-center space-x-3 p-4 backdrop-blur-sm border transition-colors cursor-pointer text-left ${
                     isLight 
                       ? 'bg-white/80 border-gray-200 hover:border-gray-300' 
@@ -953,22 +920,21 @@ Please fill in all fields before sending.`;
                     </div>
                   </div>
 
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  <button
+                    type="button"
                     onClick={() => executeCommand(getNextSuggestedCommand())}
-                    className={`mt-4 w-full py-2.5 px-4 text-sm font-medium flex items-center justify-center transition-colors ${
+                    className={`mt-4 w-full py-2.5 px-4 text-sm font-medium flex items-center justify-center transition-all hover:scale-[1.02] active:scale-[0.98] ${
                       isLight 
                         ? 'bg-gray-900 text-white hover:bg-gray-800' 
                         : 'bg-white text-gray-900 hover:bg-gray-100'
                     }`}
                   >
                     Next step: {getNextSuggestedCommand()} <ArrowRight size={14} className="ml-2" />
-                  </motion.button>
+                  </button>
                 </div>
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

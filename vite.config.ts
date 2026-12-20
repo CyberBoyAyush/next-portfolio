@@ -30,6 +30,21 @@ const apiHeaders = {
   'Cache-Control': 'no-store, max-age=0',
 };
 
+const immutableAssetHeaders = {
+  ...securityHeaders,
+  'Cache-Control': 'public, max-age=31536000, immutable',
+};
+
+const pageCacheHeaders = {
+  ...securityHeaders,
+  'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+};
+
+const publicApiHeaders = {
+  ...securityHeaders,
+  'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+};
+
 export default defineConfig({
   server: {
     port: Number(process.env.PORT) || 3000,
@@ -49,27 +64,73 @@ export default defineConfig({
         enabled: true,
         crawlLinks: true,
         autoStaticPathsDiscovery: true,
-        filter: ({ path }) => !['/x', '/book'].includes(path) && !path.endsWith('.pdf'),
+        filter: ({ path }) =>
+          !['/x', '/book'].includes(path) &&
+          !path.endsWith('.pdf') &&
+          !path.includes('#') &&
+          !path.includes('?'),
         failOnError: true,
       },
       pages: staticPages.map((path) => ({ path, prerender: { enabled: true } })),
     }),
     viteReact(),
     nitro({
+      compressPublicAssets: {
+        gzip: true,
+        brotli: true,
+      },
+      handlers: [
+        {
+          route: '/**',
+          handler: './src/server/prerender-cache.ts',
+          middleware: true,
+        },
+      ],
       routeRules: {
         '/**': {
           headers: securityHeaders,
         },
+        '/': {
+          headers: pageCacheHeaders,
+        },
+        '/blogs': {
+          headers: pageCacheHeaders,
+        },
+        '/blogs/**': {
+          headers: pageCacheHeaders,
+        },
+        '/projects': {
+          headers: pageCacheHeaders,
+        },
+        '/projects/**': {
+          headers: pageCacheHeaders,
+        },
+        '/assets/**': {
+          headers: immutableAssetHeaders,
+        },
+        '/images/**': {
+          headers: {
+            ...securityHeaders,
+            'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400',
+          },
+        },
+        '/favicon/**': {
+          headers: immutableAssetHeaders,
+        },
         '/api/**': {
           headers: apiHeaders,
         },
-        // GitHub stats is safe to cache aggressively — public info, no secrets.
-        // 1 hour shared cache, 24 hours stale-while-revalidate.
         '/api/github-stats': {
-          headers: {
-            ...securityHeaders,
-            'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
-          },
+          headers: publicApiHeaders,
+        },
+        '/api/blogs': {
+          headers: publicApiHeaders,
+        },
+        '/api/projects': {
+          headers: publicApiHeaders,
+        },
+        '/api/feed.json': {
+          headers: publicApiHeaders,
         },
       },
     }),

@@ -91,6 +91,10 @@ export function AudienceProvider({ children }: { children: React.ReactNode }) {
     initialSync.current = false;
     if (pathname !== "/" && pathname !== "") return;
 
+    const currentParam = new URLSearchParams(router.state.location.searchStr).get(AUDIENCE_URL_PARAM);
+    const desiredParam = audience === "founder" ? null : urlValueFromAudience(audience);
+    if (currentParam === desiredParam) return;
+
     void router
       .navigate({
         search: ((prev: Record<string, unknown> | undefined) => {

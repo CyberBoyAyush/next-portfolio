@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ClipboardCopy, ClipboardCheck } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip } from "./blog-content-wrapper";
+import { getBlogMarkdownServer } from "@/lib/blog-functions";
 
 interface CopyMarkdownButtonProps {
-  content: string;
+  slug: string;
+  content?: string;
   frontmatter: {
     title: string;
     description: string;
@@ -18,14 +19,24 @@ interface CopyMarkdownButtonProps {
 }
 
 export default function CopyMarkdownButton({
+  slug,
   content,
   frontmatter,
   orientation = 'horizontal',
 }: CopyMarkdownButtonProps) {
   const [copied, setCopied] = useState(false);
+  const cachedContentRef = useRef<string | undefined>(content);
 
   const handleCopy = async () => {
-    const fullMarkdown = `# ${frontmatter.title}
+    try {
+      let markdownBody = cachedContentRef.current;
+      if (markdownBody === undefined) {
+        const result = await getBlogMarkdownServer({ data: { slug } });
+        markdownBody = result.content;
+        cachedContentRef.current = markdownBody;
+      }
+
+      const fullMarkdown = `# ${frontmatter.title}
 
 **Author:** ${frontmatter.author}
 **Date:** ${frontmatter.date}
@@ -35,9 +46,8 @@ ${frontmatter.description}
 
 ---
 
-${content}`;
+${markdownBody}`;
 
-    try {
       await navigator.clipboard.writeText(fullMarkdown);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -49,33 +59,16 @@ ${content}`;
   return (
     <Tooltip content={copied ? "Copied!" : "Copy Markdown"} orientation={orientation}>
       <button
+        type="button"
         onClick={handleCopy}
         className="story-button size-[38px]"
         aria-label="Copy as Markdown"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {copied ? (
-            <motion.div
-              key="check"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ClipboardCheck size={18} className="text-(--accent)" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="copy"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ClipboardCopy size={18} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {copied ? (
+          <ClipboardCheck size={18} className="text-(--accent) transition-transform duration-200" />
+        ) : (
+          <ClipboardCopy size={18} className="transition-transform duration-200" />
+        )}
       </button>
     </Tooltip>
   );

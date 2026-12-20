@@ -4,10 +4,18 @@ import type { Project } from '@/data/projects';
 import Link from './link';
 import { TagList } from './print';
 
-export function ProjectArt({ slug, title }: Pick<Project, 'slug' | 'title'>) {
+export function ProjectArt({ slug, title, eager = false }: Pick<Project, 'slug' | 'title'> & { eager?: boolean }) {
   return (
     <span className="mat" data-work={slug}>
-      <img src={`/images/work/${slug}.webp`} width="1200" height="675" alt={`${title} screenshot`} />
+      <img
+        src={`/images/work/${slug}.webp`}
+        width="1200"
+        height="675"
+        alt={`${title} screenshot`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        fetchPriority={eager ? 'high' : undefined}
+      />
     </span>
   );
 }
@@ -38,7 +46,7 @@ export function ProjectLinks({ project, compact }: { project: Project; compact?:
   );
 }
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({ project, eager = false }: { project: Project; eager?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const href = `/projects/${project.slug}`;
   const label = `${project.year}${project.featured ? ' / Featured' : ''}${project.isHackathonProject ? ' / Hackathon winner' : ''}`;
@@ -49,7 +57,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         dialog.current?.showModal();
         dialog.current?.scrollTo(0, 0);
       }}>
-        <ProjectArt {...project} />
+        <ProjectArt {...project} eager={eager} />
         <span className="expand"><Expand size={17} /></span>
       </button>
       <div className="work-title">
@@ -68,7 +76,7 @@ export default function ProjectCard({ project }: { project: Project }) {
             </div>
             <button type="button" aria-label="Close preview" onClick={() => dialog.current?.close()}><X size={18} /></button>
           </header>
-          <img src={`/images/work/${project.slug}.webp`} alt={`${project.title} screenshot`} />
+          <img src={`/images/work/${project.slug}.webp`} width="1200" height="675" loading="lazy" decoding="async" alt={`${project.title} screenshot`} />
           <p>{project.description}</p>
           <ul aria-label="Selected technologies">
             {project.tags.slice(0, 4).map(tag => <li key={tag}>{tag}</li>)}

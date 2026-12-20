@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CalendarDays, Mail } from 'lucide-react';
-import { SiX } from 'react-icons/si';
-import { getCalApi } from '@calcom/embed-react';
+import { XIcon } from './brand-icons';
 import { useTheme } from './theme-provider';
 import { Socials } from './print';
 import AudienceSwitch from './audience-switch';
-import TerminalCommand from './terminal-command';
-import TechTicker from './tech-ticker';
+import { openCalModal, prefetchCal } from '@/lib/cal';
+
+const TerminalCommand = lazy(() => import('./terminal-command'));
+const TechTicker = lazy(() => import('./tech-ticker'));
 
 const roles = ['a Full Stack Developer', 'an AI Engineer', 'an AI + Backend Guy', 'a Backend-Heavy Builder'];
 
@@ -32,7 +33,14 @@ function Portrait({ founder }: { founder: boolean }) {
     <figure className="portrait">
       <div className="sun" />
       <div className="bust">
-        <img src={founder ? '/images/ayush-print.webp' : '/images/ayush-mono.webp'} alt="Ayush Sharma — CTO and founding engineer" fetchPriority="high" />
+        <img
+          src={founder ? '/images/ayush-print.webp' : '/images/ayush-mono.webp'}
+          width={founder ? 760 : 760}
+          height={founder ? 1014 : 760}
+          alt="Ayush Sharma — CTO and founding engineer"
+          fetchPriority="high"
+          decoding="sync"
+        />
       </div>
       <svg className="orbit" viewBox="0 0 600 570" fill="none" aria-hidden="true">
         <path d={orbitPath} stroke="currentColor" strokeWidth="1.6" />
@@ -52,20 +60,19 @@ function Portrait({ founder }: { founder: boolean }) {
 export function Schedule({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
   return (
-    <button className="pill primary" data-cal-namespace="30min" data-cal-link="cyberboyayush/30min"
-      data-cal-config={JSON.stringify({ layout: 'month_view', theme })}>
+    <button
+      type="button"
+      className="pill primary"
+      onPointerEnter={() => prefetchCal(theme)}
+      onFocus={() => prefetchCal(theme)}
+      onClick={() => void openCalModal(theme)}
+    >
       <CalendarDays size={18} />{children}<ArrowUpRight size={18} />
     </button>
   );
 }
 
 export default function Hero({ founder = false }: { founder?: boolean }) {
-  const { theme } = useTheme();
-  useEffect(() => {
-    void getCalApi({ namespace: '30min' }).then(cal => {
-      cal('ui', { theme, hideEventTypeDetails: false, layout: 'month_view' });
-    });
-  }, [theme]);
   return (
     <section id="home" className={`wrap hero ${founder ? 'founder' : 'engineer'}`}>
       <div className="cover">
@@ -78,7 +85,7 @@ export default function Hero({ founder = false }: { founder?: boolean }) {
           </> : <EngineerIntro />}
           <div className="actions">
             <Schedule>{founder ? 'Schedule a call' : 'Schedule Call'}</Schedule>
-            {founder ? <a href="/x" className="pill"><SiX size={16} />DM me</a> : <a href="#contact" className="pill"><Mail size={16} />Get in touch</a>}
+            {founder ? <a href="/x" className="pill"><XIcon size={16} />DM me</a> : <a href="#contact" className="pill"><Mail size={16} />Get in touch</a>}
           </div>
         </div>
         <Portrait founder={founder} />
@@ -86,9 +93,9 @@ export default function Hero({ founder = false }: { founder?: boolean }) {
       <div className="hero-rail">
         <AudienceSwitch founder={founder} />
         <a className="scroll-hint" href={founder ? '#receipts' : '#skills'}><ArrowDown size={15} />Scroll to explore</a>
-        {founder ? <Socials /> : <TerminalCommand />}
+        {founder ? <Socials /> : <Suspense fallback={null}><TerminalCommand /></Suspense>}
       </div>
-      {!founder && <><TechTicker /><Socials /></>}
+      {!founder && <><Suspense fallback={null}><TechTicker /></Suspense><Socials /></>}
     </section>
   );
 }
