@@ -1,0 +1,13 @@
+**
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!vite.config.ts
+!tailwind.config.cjs
+!public/
+!public/**
+!src/
+!src/**
+**/.env*
+**/*.pem
+**/*.key
