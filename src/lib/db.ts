@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import {
   pgTable,
   serial,
@@ -11,12 +11,25 @@ import {
   AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
+let pool: Pool | undefined;
+
 export function getDb() {
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL environment variable is required");
   }
 
-  return drizzle({ client: neon(process.env.DATABASE_URL) });
+  if (!pool) {
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: 5,
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 30000,
+    });
+    pool.on("error", (error) => {
+      console.error("Idle PostgreSQL connection failed", error.name);
+    });
+  }
+  return drizzle({ client: pool });
 }
 
 export const blogLikes = pgTable(

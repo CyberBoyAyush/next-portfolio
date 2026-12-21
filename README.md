@@ -20,7 +20,7 @@ This application is the public portfolio for Ayush Sharma. It showcases projects
 - **Blog Engagement**:
   - Session-based likes.
   - Threaded comments with email validation and moderation.
-  - PostgreSQL via Neon and Drizzle ORM.
+  - PostgreSQL via node-postgres and Drizzle ORM.
 - **SEO and AI Discovery**:
   - `robots.txt`, `sitemap.xml`, `llm.txt`, `llms.txt`, and JSON feed routes.
   - Route-level metadata and JSON-LD for public pages.
@@ -45,7 +45,7 @@ This application is the public portfolio for Ayush Sharma. It showcases projects
 - **Styling**: Tailwind CSS v4
 - **Animations**: Framer Motion
 - **AI**: Vercel AI SDK, OpenRouter
-- **Database**: Neon PostgreSQL, Drizzle ORM
+- **Database**: PostgreSQL 18, Drizzle ORM
 - **Content**: Markdown/MDX files, Gray Matter, React Markdown
 - **Email**: Resend
 - **Images**: UploadThing and Cloudinary originals, Cloudflare Transformations for delivery
@@ -79,7 +79,7 @@ This project uses **pnpm** only.
 
    ```env
    OPENROUTER_API_KEY=your_openrouter_api_key
-   DATABASE_URL=your_neon_database_url
+   DATABASE_URL=your_local_postgresql_url
    RESEND_API_KEY=your_resend_api_key
    RESEND_FROM_EMAIL=your_verified_sender_email
    RESEND_FROM_NAME=Ayush Sharma
@@ -186,7 +186,7 @@ Use UploadThing or Cloudinary URLs for cover images. Cloudflare optimization is 
 
 ## Database Schema
 
-The app uses Drizzle ORM with Neon PostgreSQL for blog likes and comments.
+The app uses Drizzle ORM with node-postgres for blog likes and comments. Use a local development database for migrations. Coolify supplies the private production `DATABASE_URL` at runtime with `sslmode=verify-full` and a mounted trust certificate.
 
 ```typescript
 blogLikes: {
