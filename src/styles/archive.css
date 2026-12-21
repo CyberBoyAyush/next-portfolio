@@ -22,10 +22,9 @@
 }
 .mat[data-work="zenox"], .mat[data-work="quickbang"] { background: #bccafa; }
 .mat[data-work="plnr"], .mat[data-work="portdev"] { background: #c1daca; }
-.mat[data-work="cappychat"], .mat[data-work="skillcompass"] { background: #f6c996; }
+.mat[data-work="cappychat"] { background: #f6c996; }
 .mat[data-work="bucket-buddy"], .mat[data-work="react-portfolio"] { background: #ddaed3; }
 .mat[data-work="tuduai"] { background: #f0978b; }
-.mat[data-work="effisense"] { background: #d7d4ba; }
 .mat img {
   width: 82%; height: auto; border-radius: 6px; z-index: 1;
   box-shadow: 0 18px 28px #27162740, 0 4px 9px #27162726; transition: transform .65s cubic-bezier(.2,.75,.2,1);

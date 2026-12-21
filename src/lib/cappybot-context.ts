@@ -75,8 +75,8 @@ Classic technical portfolio. Shows: hero with tech ticker, skills bento, full wo
 ## MemContext (flagship · memcontext.in)
 Persistent, evolving memory layer for AI. Hybrid search (vector + keyword fused via Reciprocal Rank Fusion), auto-expiring temporal facts, feedback-driven ranking, version history. Plugs into Claude, Cursor, Windsurf, GitHub Copilot, Cline, Codex, Gemini — any MCP client — or any custom app via REST. Used by enterprises and companies in production. One company built their AI support on MemContext; it now handles 80% of their support tickets. Free plan available (300 memories), paid tiers go up to 10K. This is his flagship product and the one he's most committed to.
 
-## Zenox (npm · v1.6.2 · 39★ GitHub)
-OpenCode plugin that ships a team of specialized AI agents instead of one. Explorer (codebase grep, claude-haiku-4-5), Librarian (docs research, claude-sonnet-4-5), Oracle (architecture decisions, gpt-5.2), UI Planner (design, gemini-3-pro-high). Background tasks for parallel execution, keyword triggers (\`ultrawork\`, \`deep research\`), session history, code intelligence via LSP, auto-updating project docs (AGENTS.md / CLAUDE.md). Built in 5 days, 209 weekly npm downloads.
+## Zenox (npm · v2.1.1)
+OpenCode plugin that ships a team of specialized AI agents instead of one. Explorer (codebase grep, claude-haiku-4-5), Librarian (docs research, claude-sonnet-4-5), Oracle (architecture decisions, gpt-5.2), UI Planner (design, gemini-3-pro-high). Background tasks for parallel execution, keyword triggers (\`ultrawork\`, \`deep research\`), session history, code intelligence via LSP, auto-updating project docs (AGENTS.md / CLAUDE.md). Built in 5 days.
 
 ## Plnr (npm · v1.1.5)
 AI planning CLI. Reads your codebase, detects the framework, gathers context, and outputs concrete step-by-step implementation plans. Also runs OWASP-style security audits (12 vulnerability categories), exports plans as markdown PRDs. Multi-model via OpenRouter (Grok, Claude 4.5, GPT-5, Gemini). Built in 7 days.
@@ -91,10 +91,9 @@ Secure S3-style storage manager for AWS, Cloudflare R2, and other S3-compatible 
 Natural-language task manager. Type tasks the way you think, AI parses dates and intent into structured plans. Workspaces, comments, reminders.
 
 ## Other notable work
-- Effisense — AI productivity dashboard with Google Calendar integration
-- SkillCompass — adaptive AI learning platform (built in 72-hour hackathon)
 - QuickBang — DuckDuckGo-style bang search shortcut utility
-- PortDev — portfolio generator for developers
+- PortDev (early 2025) — portfolio generator for developers
+- React Portfolio (2024) — earlier personal portfolio built with React and Framer Motion
 
 # Kakiyo (Day Job · Ongoing)
 

@@ -125,9 +125,7 @@ export const Route = createFileRoute('/api/feed.json')({
             {
               name: 'Zenox',
               url: 'https://www.npmjs.com/package/zenox',
-              version: '1.6.2',
-              github_stars: 39,
-              weekly_downloads: 209,
+              version: '2.1.1',
               description: 'OpenCode plugin shipping a team of specialized AI agents (Explorer, Librarian, Oracle, UI Planner) with background tasks, keyword triggers, session history, LSP, and auto-updating AGENTS.md / CLAUDE.md.',
               built_in: '5 days',
             },

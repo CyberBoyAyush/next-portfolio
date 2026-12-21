@@ -273,7 +273,7 @@ export const shippedItems: ShippedItem[] = [
     id: "zenox",
     title: "Zenox",
     timeToShip: "5 days",
-    channel: "npm · v1.6.2 · 39★ GitHub",
+    channel: "npm · v2.1.1",
     outcome:
       "OpenCode plugin that ships a team of AI agents instead of one. Explorer, Librarian, Oracle, UI Planner. Each with the right model, background tasks, keyword triggers, and auto-updating project docs.",
     kind: "plugin",

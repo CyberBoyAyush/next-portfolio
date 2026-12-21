@@ -89,7 +89,7 @@ Free plan available (300 memories), paid tiers go up to 10K. This is the flagshi
 
 ## Other Live Products & Plugins
 
-- **Zenox** (npm · v1.6.2 · 39★ GitHub) — OpenCode plugin shipping a team of specialized AI agents (Explorer, Librarian, Oracle, UI Planner) with background tasks, keyword triggers, session history, LSP code intelligence, auto-updating AGENTS.md / CLAUDE.md docs. Built in 5 days. 209 weekly npm downloads.
+- **Zenox** (npm · v2.1.1) — OpenCode plugin shipping a team of specialized AI agents (Explorer, Librarian, Oracle, UI Planner) with background tasks, keyword triggers, session history, LSP code intelligence, auto-updating AGENTS.md / CLAUDE.md docs. Built in 5 days.
 - **Plnr** (npm · v1.1.5) — AI planning CLI. Reads your codebase, detects framework, gathers context, outputs step-by-step plans. OWASP-style security audits. Multi-model via OpenRouter (Grok, Claude 4.5, GPT-5, Gemini). Built in 7 days.
 - **CappyChat** (cappychat.com) — Production AI chat workspace. 30+ models, realtime sync, tool calling, image generation, voice, AI artifacts. Built in 15 days.
 - **Bucket Buddy** (bucketbuddy.aysh.me) — Secure S3-style storage manager for AWS, Cloudflare R2, and S3-compatible providers.
