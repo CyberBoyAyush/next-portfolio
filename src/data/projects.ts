@@ -261,7 +261,7 @@ export const projects: Project[] = [
   {
     id: 7,
     title: "QuickBang",
-    description: "Search GitHub, YouTube and thousands of other sites from the address bar. Pick from 13,000+ shortcuts or add your own.",
+    description: "Type “!gh vite” in the address bar to search GitHub for Vite. Choose from 13,000+ shortcuts or add your own.",
     image: "https://aysh.me/images/work/quickbang-share.jpg?v=9e4257584428",
     updatedYear: "2026",
     screenshots: [
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     color: "from-indigo-600 to-purple-600",
     slug: "quickbang",
     detailedDescription:
-      "With QuickBang set as your browser’s search engine, typing “!gh vite” in the address bar opens GitHub’s search results for Vite. The shortcut tells QuickBang where to send the rest of the query.\n\nI built a searchable directory around DuckDuckGo’s bangs. Pick a site to try its shortcut, or save a custom one for a tool you use every day. Custom shortcuts stay in your browser and take precedence over built-in ones.",
+      "QuickBang works as a browser search engine. A short code called a bang tells it where to send your query. Swap !gh for !yt to look up the same topic on YouTube, or leave off the shortcut to use your default search engine.\n\nI built a searchable directory around DuckDuckGo’s bangs. Pick a site to try its shortcut, or save a custom one for a tool you use every day. Custom shortcuts stay in your browser and take precedence over built-in ones.",
     challenges: [
       "Building shortcut parsing that feels instant and predictable across different query patterns.",
       "Preserving punctuation, spaces and non-English characters when building search URLs.",
