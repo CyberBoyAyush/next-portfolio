@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { projects, type Project } from '@/data/projects';
 import Link from './link';
-import { ProjectArt, ProjectLinks, Proof } from './project-card';
+import { ProjectArt, ProjectGallery, ProjectLinks, Proof } from './project-card';
 import { TagList } from './print';
 
 export default function ProjectDetailClient({ project }: { project: Project }) {
@@ -25,7 +25,9 @@ export default function ProjectDetailClient({ project }: { project: Project }) {
           <p>{project.description}</p>
           <ProjectLinks project={project} />
         </div>
-        {project.videoUrl
+        {project.screenshots?.length
+          ? <ProjectGallery screenshots={project.screenshots} slug={project.slug} />
+          : project.videoUrl
           ? <iframe src={project.videoUrl} title={`${project.title} demo video`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
           : <ProjectArt {...project} eager />}
       </header>
@@ -36,7 +38,7 @@ export default function ProjectDetailClient({ project }: { project: Project }) {
           <h3>Status</h3>
           <dl>
             <dt>Current status</dt><dd>Completed &amp; Live</dd>
-            <dt>Last update</dt><dd>{project.year}</dd>
+            <dt>Last update</dt><dd>{project.updatedYear ?? project.year}</dd>
             <dt>Development time</dt><dd>{project.duration}</dd>
           </dl>
         </aside>

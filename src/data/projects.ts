@@ -3,11 +3,13 @@ export interface Project {
   title: string;
   description: string;
   image: string;
+  screenshots?: { src: string; label: string; alt: string }[];
   tags: string[];
   demoLink?: string;
   githubLink?: string;
   featured: boolean;
   year: string;
+  updatedYear?: string;
   duration: string;
   color: string;
   isHackathonProject?: boolean;
@@ -157,11 +159,33 @@ export const projects: Project[] = [
   },
   {
     id: 5,
-    title: "Bucket Buddy",
+    title: "BucketBuddy",
     description:
-      "Secure S3-style storage manager for AWS, Cloudflare R2, and other compatible providers with a polished developer UX.",
-    image:
-      "https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPI5rAcrjSq8BcalUnAK51orufTp2SNkO7GxHz",
+      "Browse, preview and share files across Amazon S3, Cloudflare R2 and other S3-compatible buckets in one file manager.",
+    image: "https://aysh.me/images/work/bucket-buddy-share.jpg?v=0cbccf2c",
+    updatedYear: "2026",
+    screenshots: [
+      {
+        src: "/images/work/bucket-buddy.webp?v=946902e2",
+        label: "Overview",
+        alt: "BucketBuddy homepage with an image preview beside a list of files.",
+      },
+      {
+        src: "/images/work/bucket-buddy-files.webp?v=1da98946",
+        label: "File browser",
+        alt: "Studio assets in list view with folders, file sizes and last modified dates.",
+      },
+      {
+        src: "/images/work/bucket-buddy-grid.webp?v=6a336586",
+        label: "Grid view",
+        alt: "The same bucket in grid view with thumbnails for images and icons for other file types.",
+      },
+      {
+        src: "/images/work/bucket-buddy-buckets.webp?v=6315899c",
+        label: "All buckets",
+        alt: "Searchable list of connected buckets showing providers, regions and members.",
+      },
+    ],
     tags: ["Next.js", "Prisma", "Postgres", "AWS SDK", "TailwindCSS", "Better Auth"],
     demoLink: "https://bucketbuddy.aysh.me/",
     githubLink: "https://github.com/cyberboyayush/bucketbuddy",
@@ -171,7 +195,7 @@ export const projects: Project[] = [
     color: "from-indigo-600 to-purple-600",
     slug: "bucket-buddy",
     detailedDescription:
-      "Bucket Buddy turns object storage management into a cleaner, safer workflow for developers and small teams. Instead of forcing users into raw cloud consoles, it provides a focused interface for bucket setup, file previews, uploads, search, and multi-provider management across AWS S3, Cloudflare R2, and other S3-compatible services.\n\nA major part of the project was building trust into the product: credential handling, session management, and a UI that makes storage operations feel straightforward without hiding critical information. It is a backend-oriented tool wrapped in a much better user experience.",
+      "I built BucketBuddy so I could work with files on Amazon S3 and Cloudflare R2 without switching between cloud consoles. A searchable overview shows each bucket’s provider and region, so it’s easy to check where an upload will land.\n\nInside a bucket, the list view makes it easy to compare file sizes and modification dates. Switch to the grid to find an image by sight, preview it and share a link.",
     challenges: [
       "Handling cloud credentials securely while still making multi-provider setup approachable for non-expert users.",
       "Designing file operations, previews, and bulk actions for large object stores without making the UI feel bloated.",
@@ -184,16 +208,38 @@ export const projects: Project[] = [
     id: 6,
     title: "TuduAI",
     description:
-      "Natural-language task manager with collaborative workspaces, smart organization, and AI-assisted task creation.",
-    image:
-      "https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPFe7ghJ5FxlZUcq1BwOub9PyMKG7d26vQfaTC",
+      "Write a task in plain English. TuduAI picks out the deadline and urgency, then organizes your board by date or priority.",
+    image: "https://aysh.me/images/work/tuduai-share.jpg?v=dcdda827",
+    updatedYear: "2026",
+    screenshots: [
+      {
+        src: "/images/work/tuduai.webp?v=1ea12670",
+        label: "Task entry",
+        alt: "TuduAI highlights the task, deadline and urgency in a sentence about sending a deck to Priya.",
+      },
+      {
+        src: "/images/work/tuduai-priority.webp?v=a2527daa",
+        label: "By priority",
+        alt: "Seven tasks grouped into high, medium and low priority columns in light mode.",
+      },
+      {
+        src: "/images/work/tuduai-tasks.webp?v=3f71308d",
+        label: "By date",
+        alt: "Dark task board with columns for today and overdue tasks, the next seven days and upcoming work.",
+      },
+      {
+        src: "/images/work/tuduai-insights.webp?v=0a0cdaaf",
+        label: "Weekly insights",
+        alt: "Weekly report showing the completion rate and a breakdown of completed, overdue and open tasks.",
+      },
+    ],
     tags: [
       "React",
       "JavaScript",
       "TailwindCSS",
       "Appwrite",
       "OpenAI API",
-      "Clerk",
+      "Express",
     ],
     demoLink: "https://tuduai.aysh.me/",
     githubLink: "https://github.com/cyberboyayush/tuduai",
@@ -203,7 +249,7 @@ export const projects: Project[] = [
     color: "from-indigo-600 to-purple-600",
     slug: "tuduai",
     detailedDescription:
-      "TuduAI is a productivity app built around the idea that users should be able to write tasks the way they think. Instead of forcing structured inputs up front, the app uses AI to parse natural language, extract dates and intent, and create organized tasks automatically. It also layers in workspace collaboration so teams can plan together instead of treating task management as a solo workflow.\n\nThe value of the product comes from turning loose, human input into structured execution. That meant combining AI parsing, task grouping, reminders, and comments into a system that still feels minimal instead of over-engineered.",
+      "Type “Send the deck to Priya on Friday at 3pm, urgent” and TuduAI separates the task from its deadline and priority. If a detail is missing, the composer asks for it. You can switch between date and priority views without maintaining two lists.\n\nI used Appwrite for sign-in and shared workspaces. Teammates can comment on a task, set reminders and check the weekly report to see what’s still open.",
     challenges: [
       "Making natural-language task creation reliable enough to be useful in real planning, not just in demos.",
       "Designing collaboration flows on top of Appwrite without slowing down the core single-user experience.",
@@ -215,10 +261,32 @@ export const projects: Project[] = [
   {
     id: 7,
     title: "QuickBang",
-    description: "Browser search shortcut utility that brings bang-style redirects to any search bar.",
-    image:
-      "https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAP4yZsxBVEKBr0gueU6fJkSAaYjWMON8X2HPdV",
-    tags: ["React", "TypeScript", "Browser Engine"],
+    description: "Search GitHub, YouTube and thousands of other sites from the address bar. Pick from 13,000+ shortcuts or add your own.",
+    image: "https://aysh.me/images/work/quickbang-share.jpg?v=9e425758",
+    updatedYear: "2026",
+    screenshots: [
+      {
+        src: "/images/work/quickbang.webp?v=ef3cdc1f",
+        label: "Search",
+        alt: "QuickBang search box, popular shortcuts and browser setup beside an orange exclamation key.",
+      },
+      {
+        src: "/images/work/quickbang-directory.webp?v=0e46aba4",
+        label: "Bang directory",
+        alt: "Searchable directory of 13,569 shortcuts with site names, domains and bang codes.",
+      },
+      {
+        src: "/images/work/quickbang-custom.webp?v=117afab1",
+        label: "Custom bangs",
+        alt: "Shortcut editor beside saved searches for MDN, npm and DEV Community.",
+      },
+      {
+        src: "/images/work/quickbang-dark.webp?v=7fc2f14b",
+        label: "Dark mode",
+        alt: "QuickBang search and browser setup in the dark theme.",
+      },
+    ],
+    tags: ["TypeScript", "Vite", "PWA"],
     demoLink: "https://quickbang.aysh.me/",
     githubLink: "https://github.com/cyberboyayush/quickbang",
     featured: false,
@@ -227,12 +295,12 @@ export const projects: Project[] = [
     color: "from-indigo-600 to-purple-600",
     slug: "quickbang",
     detailedDescription:
-      "QuickBang is a lightweight browser utility inspired by DuckDuckGo bangs. It lets users type shortcuts like `!g`, `!gh`, or `!yt` directly into a search field and jump to the right destination instantly. The idea was to remove friction from repetitive search workflows without requiring users to learn a heavy extension UI.\n\nIt is intentionally small and fast: most of the work happens on the client, configuration stays simple, and the product focuses on one job only, making search redirection feel immediate and useful.",
+      "With QuickBang set as your browser’s search engine, typing “!gh vite” in the address bar opens GitHub’s search results for Vite. The shortcut tells QuickBang where to send the rest of the query.\n\nI built a searchable directory around DuckDuckGo’s bangs. Pick a site to try its shortcut, or save a custom one for a tool you use every day. Custom shortcuts stay in your browser and take precedence over built-in ones.",
     challenges: [
       "Building shortcut parsing that feels instant and predictable across different query patterns.",
-      "Keeping the extension simple enough to stay fast while still supporting customization.",
+      "Preserving punctuation, spaces and non-English characters when building search URLs.",
       "Handling browser-specific behavior around search engines and search bar integrations.",
-      "Designing a narrow utility product that solves one workflow well without adding unnecessary UI.",
+      "Keeping custom shortcuts consistent when two tabs edit the same entry.",
     ],
     category: "Others",
   },

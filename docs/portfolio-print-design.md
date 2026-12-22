@@ -10,6 +10,8 @@ Domain Square (03) is the published AYSH logo in the header, footer and site ico
 
 Home sections use the existing founder and work data, with native disclosures for receipts and roles. The two-column work history and compact writing link are styled in `home.css`. The home loader requests article metadata only. The contribution calendar reads validated daily totals through `src/lib/contributions.ts`, with a 15-minute server cache and a profile link during outages.
 
-Project previews use native dialogs. The small WebP mockups in `public/images/work/` are optimized copies of existing project images, named by slug. Update the matching mockup when replacing a project screenshot.
+Project previews use native dialogs. Cards use the first entry in `screenshots` from `src/data/projects.ts` or fall back to `public/images/work/{slug}.webp`. The dialog and case study share the same gallery, with arrow keys and buttons to change slides. The case study links to the current full-size image.
+
+For BucketBuddy, TuduAI and QuickBang, keep four 1440×900 WebPs per project, starting with the homepage. Use sample data for workspace captures. The absolute `image` URL points to a separate 1200×630 JPEG for social previews and structured data. When replacing any of these files, update its `?v=` value to the first eight characters of its SHA-256 digest to refresh the 30-day image cache. Use `updatedYear` for the latest refresh and keep `year` for the original release.
 
 Blog summaries share `PostLink` across featured, archive and related views. Optimized covers in `src/assets/blog/` are named by slug; new posts fall back to their frontmatter image URL. Article pages use the common site navigation, a reading progress line and responsive type controls. If the engagement services are down, comments offer email and likes stay hidden. Chat preserves the AI SDK transport and offers an email fallback when sending fails.
