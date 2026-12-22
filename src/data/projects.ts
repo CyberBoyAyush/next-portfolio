@@ -262,7 +262,7 @@ export const projects: Project[] = [
     id: 7,
     title: "QuickBang",
     description: "Search GitHub, YouTube and thousands of other sites from the address bar. Pick from 13,000+ shortcuts or add your own.",
-    image: "https://aysh.me/images/work/quickbang-share.jpg?v=9e425758",
+    image: "https://aysh.me/images/work/quickbang-share.jpg?v=9e4257584428",
     updatedYear: "2026",
     screenshots: [
       {
