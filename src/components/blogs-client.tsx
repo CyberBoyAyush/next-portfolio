@@ -2,25 +2,18 @@ import { ArrowUpRight, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { BlogFrontmatter } from '@/types/blog';
 import Link from './link';
+import BlogCover from './blog-cover';
 import { ArchiveHeader, TagList } from './print';
 import SectionHeading from './section-heading';
 
 type Summary = BlogFrontmatter & { slug: string };
 
-export function PostLink({ blog, eager = false }: { blog: Summary; eager?: boolean }) {
+export function PostLink({ blog, lead = false, eager = false }: { blog: Summary; lead?: boolean; eager?: boolean }) {
   return (
     <Link href={`/blogs/${blog.slug}`} className="post-link">
       {blog.imageUrl && (
         <div className="post-art">
-          <img
-            src={blog.imageUrl}
-            width="1200"
-            height="655"
-            loading={eager ? 'eager' : 'lazy'}
-            decoding={eager ? 'sync' : 'async'}
-            fetchPriority={eager ? 'high' : undefined}
-            alt=""
-          />
+          <BlogCover src={blog.imageUrl} variant={lead ? 'lead' : 'card'} eager={eager} />
         </div>
       )}
       <div>
@@ -50,7 +43,9 @@ export default function BlogsClient({ blogs, featured = false }: { blogs: Summar
         <label className="search"><Search size={19} /><input type="search" placeholder="Search articles and topics" aria-label="Search articles and topics" value={query} onChange={e => setQuery(e.target.value)} /><span className="caption">{matches.length} articles</span></label>
       </>}
       <div className="posts">
-        {matches.map((blog, index) => <PostLink key={blog.slug} blog={blog} eager={!featured && index === 0} />)}
+        {matches.map((blog, index) => (
+          <PostLink key={blog.slug} blog={blog} lead={!featured && index === 0} eager={!featured && index < 3} />
+        ))}
         {!matches.length && <p className="py-12">{blogs.length ? 'No matching articles. Try another topic.' : 'No blog posts available yet. Check back soon!'}</p>}
       </div>
       {featured && <Link href="/blogs" className="pill all">View All Articles <ArrowUpRight size={18} /></Link>}

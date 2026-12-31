@@ -2,8 +2,9 @@ import type { BlogFrontmatter } from '@/types/blog';
 import type { Project } from '@/data/projects';
 import geistLatinUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import bricolageLatinUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import { siteUrl } from './site';
 
-export const siteUrl = 'https://aysh.me';
+export { siteUrl };
 export const siteName = 'Ayush Sharma Portfolio';
 export const defaultOgImage = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPlhi1W0hsc5pTOzgtJsIUQNxveLu9Gr6FBYjX';
 export const blogOgImage = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPpI4L2UUj5BXoEqJIk6cGWnQRgCupb9K7ijPt';
