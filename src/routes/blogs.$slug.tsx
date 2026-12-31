@@ -7,7 +7,7 @@ import BlogContent, { BlogProvider, BlogFontWrapper, BlogFloatingControls } from
 import BlogShareButton from '@/components/blog-share-button';
 import BlogEngagementSection from '@/components/blog-engagement-section';
 import TableOfContents from '@/components/table-of-contents';
-import { blogCover, PostLink } from '@/components/blogs-client';
+import { PostLink } from '@/components/blogs-client';
 import {
   BlogPageWrapper,
   BlogHeader,
@@ -86,7 +86,7 @@ function BlogPost() {
               <BlogHeader title={frontmatter.title} description={frontmatter.description} date={frontmatter.date} readingTime={frontmatter.readingTime} author={frontmatter.author} tags={frontmatter.tags}>
                 <BlogShareButton title={frontmatter.title} />
               </BlogHeader>
-              {frontmatter.imageUrl && <BlogCoverImage src={blogCover(slug, frontmatter.imageUrl)} alt={frontmatter.title} />}
+              {frontmatter.imageUrl && <BlogCoverImage src={frontmatter.imageUrl} alt={frontmatter.title} />}
 
               <div id="blog-content-start" className="h-0 w-0" aria-hidden="true" />
               <div className="hidden lg:block">
