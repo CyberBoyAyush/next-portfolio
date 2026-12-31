@@ -37,6 +37,7 @@ const immutableAssetHeaders = {
 
 const pageCacheHeaders = {
   ...securityHeaders,
+  'Accept-CH': 'ECT, Downlink, RTT, Save-Data',
   'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
 };
 
@@ -81,6 +82,10 @@ export default defineConfig({
       },
       handlers: [
         {
+          route: '/insights/**',
+          handler: './src/server/umami.ts',
+        },
+        {
           route: '/**',
           handler: './src/server/prerender-cache.ts',
           middleware: true,
@@ -118,6 +123,9 @@ export default defineConfig({
           headers: immutableAssetHeaders,
         },
         '/api/**': {
+          headers: apiHeaders,
+        },
+        '/insights/api/**': {
           headers: apiHeaders,
         },
         '/api/github-stats': {

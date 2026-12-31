@@ -164,7 +164,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .post-link :is(h3,.caption) { transition: color .25s; }
 .post-link:is(:hover,:focus-visible) :is(h3,.caption) { color: var(--accent); }
 .post-link p { color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 10px 0 16px; }
-.post-art { aspect-ratio: 1.72; border-radius: 10px; background: var(--panel); overflow: hidden; }
+.post-art { aspect-ratio: 1200 / 655; border-radius: 10px; background: var(--panel); overflow: hidden; }
 .post-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s, filter .5s; filter: saturate(.72); }
 .post-link:is(:hover,:focus-visible) img { filter: none; }
 .post-arrow { transition: color .22s, background-color .28s, border-color .28s; }

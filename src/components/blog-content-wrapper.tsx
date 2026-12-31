@@ -4,7 +4,8 @@ import type { BlogFrontmatter, Heading } from '@/types/blog';
 import BlogArticleBody from './blog-interactive';
 import BlogShareButton from './blog-share-button';
 import CopyMarkdownButton from './copy-markdown-button';
-import { BlogBackButton, BlogCoverImage, BlogHeader } from './blog-page-wrapper';
+import { BlogBackButton, BlogHeader } from './blog-page-wrapper';
+import BlogCover from './blog-cover';
 import { ReaderDialog, ReaderSettings } from './reader-settings';
 import TableOfContents from './table-of-contents';
 import { readingStart, useReaderPosition } from './reader-position';
@@ -85,7 +86,7 @@ export default function BlogReader({ slug, frontmatter, html, headings, children
           <BlogHeader {...frontmatter}>
             <button className="listen-trigger" onClick={() => setListen(!listen)}><Headphones size={16} />{listen ? 'Stop listening' : 'Listen'}</button>
           </BlogHeader>
-          {frontmatter.imageUrl && <BlogCoverImage src={frontmatter.imageUrl} alt={frontmatter.title} />}
+          {frontmatter.imageUrl && <BlogCover variant="article" src={frontmatter.imageUrl} alt={`${frontmatter.title} — Blog cover image`} />}
         </div>
         {saved && <div className="resume-strip">
           <BookOpen size={18} />

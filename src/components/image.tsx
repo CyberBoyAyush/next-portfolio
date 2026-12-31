@@ -1,5 +1,5 @@
 import { forwardRef, type ImgHTMLAttributes } from 'react';
-import { getOptimizedImageSrc, getResponsiveImageSrcSet } from '@/lib/image-optimization';
+import { getOptimizedImageSrc, getResponsiveImageSrcSet, type ImageFormat, type ImageQuality } from '@/lib/image-optimization';
 
 type AppImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   src: string;
@@ -7,16 +7,17 @@ type AppImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   fill?: boolean;
   priority?: boolean;
   unoptimized?: boolean;
-  quality?: number;
+  quality?: ImageQuality;
+  imageFormat?: ImageFormat;
   sizes?: string;
   width?: number | `${number}`;
   height?: number | `${number}`;
 };
 
-const Image = forwardRef<HTMLImageElement, AppImageProps>(function Image({ fill, priority, loading, style, width, height, unoptimized, quality = 75, src, srcSet, ...props }, ref) {
+const Image = forwardRef<HTMLImageElement, AppImageProps>(function Image({ fill, priority, loading, style, width, height, unoptimized, quality, imageFormat, src, srcSet, ...props }, ref) {
   const numericWidth = typeof width === 'number' ? width : undefined;
-  const optimizedSrc = unoptimized ? src : getOptimizedImageSrc(src, numericWidth, quality);
-  const responsiveSrcSet = unoptimized ? srcSet : srcSet ?? getResponsiveImageSrcSet(src, quality);
+  const optimizedSrc = unoptimized ? src : getOptimizedImageSrc(src, numericWidth, quality, imageFormat);
+  const responsiveSrcSet = unoptimized ? srcSet : srcSet ?? getResponsiveImageSrcSet(src, quality, imageFormat);
 
   return (
     <img

@@ -3,6 +3,7 @@ import { Check, Copy, Link2, Mail, Share2 } from 'lucide-react';
 import type { BlogFrontmatter } from '@/types/blog';
 import { XIcon, LinkedInIcon } from './brand-icons';
 import { ReaderDialog } from './reader-settings';
+import BlogCover from './blog-cover';
 
 function SharePanel({ article, url }: { article: BlogFrontmatter; url: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
@@ -27,7 +28,7 @@ function SharePanel({ article, url }: { article: BlogFrontmatter; url: string })
   return (
     <>
       <div className="share-preview">
-        {article.imageUrl && <img src={article.imageUrl} alt="" width="1200" height="655" />}
+        {article.imageUrl && <BlogCover variant="share" src={article.imageUrl} />}
         <div>
           <h2>{article.title}</h2>
           <p>{article.author} · {article.readingTime}</p>

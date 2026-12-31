@@ -8,7 +8,8 @@ import Link from '@/components/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Mark } from '@/components/print';
 import CappyBot from '@/components/cappy-bot';
-import { rootHead, siteUrl, heroProfileImage } from '@/lib/seo';
+import { rootHead, heroProfileImage } from '@/lib/seo';
+import { siteUrl, umamiPath, umamiWebsiteId } from '@/lib/site';
 import { paletteBootstrap, paletteCSS } from '@/lib/palettes';
 import { readerBootstrap } from '@/components/reader-settings';
 import '@/styles/globals.css';
@@ -16,19 +17,26 @@ import { PalettePicker } from '@/components/palette-picker';
 
 const OnekoCat = lazy(() => import('@/components/oneko-cat'));
 
-const umamiWebsiteId = '35ad87bf-af68-48fb-8e34-51cbbd067d5e';
-
 function loadAnalytics() {
   if (window.location.origin !== siteUrl) return;
+  if (navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return;
+  try {
+    if (localStorage.getItem('umami.disabled')) return;
+  } catch {
+    return;
+  }
 
-  for (const file of ['script.js', 'recorder.js']) {
-    const src = `https://umami.proxy.aysh.uk/${file}`;
+  const host = `${siteUrl}${umamiPath}`;
+  for (const file of ['client.js', 'recorder.js']) {
+    const src = `${host}/${file}`;
     if (document.querySelector(`script[src="${src}"]`)) continue;
     const script = document.createElement('script');
     // Execute the tracker before the recorder, which uses its session.
     script.async = false;
     script.src = src;
     script.dataset.websiteId = umamiWebsiteId;
+    script.dataset.hostUrl = host;
+    script.dataset.doNotTrack = 'true';
     document.head.appendChild(script);
   }
 }

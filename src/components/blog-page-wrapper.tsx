@@ -37,17 +37,3 @@ export function BlogRelatedSection({ children }: { children: ReactNode }) {
 export function BlogFooterSection() {
   return <Link href="/blogs" className="pill all"><ArrowLeft size={18} />Back to all articles</Link>;
 }
-
-export function BlogCoverImage({ src, alt }: { src: string; alt: string }) {
-  return (
-    <img
-      className="story-cover"
-      src={src}
-      width="1200"
-      height="655"
-      fetchPriority="high"
-      decoding="sync"
-      alt={`${alt} — Blog cover image`}
-    />
-  );
-}
