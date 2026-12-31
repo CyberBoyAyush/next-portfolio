@@ -7,19 +7,13 @@ import SectionHeading from './section-heading';
 
 type Summary = BlogFrontmatter & { slug: string };
 
-const covers = import.meta.glob<string>('../assets/blog/*.webp', { eager: true, import: 'default' });
-
-export function blogCover(slug: string, imageUrl: string) {
-  return covers[`../assets/blog/${slug}.webp`] ?? imageUrl;
-}
-
 export function PostLink({ blog, eager = false }: { blog: Summary; eager?: boolean }) {
   return (
     <Link href={`/blogs/${blog.slug}`} className="post-link">
       {blog.imageUrl && (
         <div className="post-art">
           <img
-            src={blogCover(blog.slug, blog.imageUrl)}
+            src={blog.imageUrl}
             width="1200"
             height="655"
             loading={eager ? 'eager' : 'lazy'}

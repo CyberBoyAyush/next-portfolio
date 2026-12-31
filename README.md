@@ -182,7 +182,7 @@ Blog posts live in `src/data/blogs/` as `.mdx` files.
 
 3. Write Markdown content below the frontmatter.
 
-Use UploadThing or Cloudinary URLs for cover images. Cloudflare optimization is applied at render time.
+Use the public UploadThing URL for each [illustrated ticket cover](docs/portfolio-print-design.md). The archive, article, API and social previews use `imageUrl` directly.
 
 ## Database Schema
 
