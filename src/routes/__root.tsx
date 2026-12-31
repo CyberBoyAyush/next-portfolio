@@ -16,6 +16,23 @@ import { PalettePicker } from '@/components/palette-picker';
 
 const OnekoCat = lazy(() => import('@/components/oneko-cat'));
 
+const umamiWebsiteId = '35ad87bf-af68-48fb-8e34-51cbbd067d5e';
+
+function loadAnalytics() {
+  if (window.location.origin !== siteUrl) return;
+
+  for (const file of ['script.js', 'recorder.js']) {
+    const src = `https://umami.proxy.aysh.uk/${file}`;
+    if (document.querySelector(`script[src="${src}"]`)) continue;
+    const script = document.createElement('script');
+    // Execute the tracker before the recorder, which uses its session.
+    script.async = false;
+    script.src = src;
+    script.dataset.websiteId = umamiWebsiteId;
+    document.head.appendChild(script);
+  }
+}
+
 const personJsonLdString = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -150,15 +167,6 @@ function DeferredWidgets() {
     }
 
     // Load analytics strictly after initial page load + idle so a slow analytics server never delays FCP/LCP/load.
-    const loadAnalytics = () => {
-      if (document.querySelector('script[data-website-id="da6760a3-fa2d-4b1f-85f6-14ed18ebdf92"]')) return;
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://stats.ayush-sharma.in/script.js';
-      script.dataset.websiteId = 'da6760a3-fa2d-4b1f-85f6-14ed18ebdf92';
-      document.body.appendChild(script);
-    };
-
     const scheduleAnalytics = () => {
       if (typeof window.requestIdleCallback === 'function') {
         window.requestIdleCallback(loadAnalytics, { timeout: 2500 });
