@@ -111,7 +111,11 @@ function declarations(colors: PaletteColors) {
 
 export const paletteCSS = palettes.map(({ id, dark, light }, index) => {
   const selector = index === 0 ? ':root' : `:root[data-palette="${id}"]`;
-  return `${selector}{${declarations(dark)}}${selector}[data-theme="light"]{${declarations(light)}}`;
+  const reader = (mode: string) => `${selector}[data-reader-appearance="${mode}"] body:has(.story)`;
+  return `${selector}{${declarations(dark)}}${selector}[data-theme="light"]{${declarations(light)}}
+    ${reader('Dark')},${reader('System')}{color-scheme:dark;${declarations(dark)}}
+    ${reader('Light')}{color-scheme:light;${declarations(light)}}
+    @media(prefers-color-scheme:light){${reader('System')}{color-scheme:light;${declarations(light)}}}`;
 }).join('');
 
 const storageKey = 'portfolio-palette';

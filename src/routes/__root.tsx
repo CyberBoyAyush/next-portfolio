@@ -10,6 +10,7 @@ import { Mark } from '@/components/print';
 import CappyBot from '@/components/cappy-bot';
 import { rootHead, siteUrl, heroProfileImage } from '@/lib/seo';
 import { paletteBootstrap, paletteCSS } from '@/lib/palettes';
+import { readerBootstrap } from '@/components/reader-settings';
 import '@/styles/globals.css';
 import { PalettePicker } from '@/components/palette-picker';
 
@@ -209,6 +210,7 @@ function RootComponent() {
         <HeadContent />
         <style dangerouslySetInnerHTML={{ __html: paletteCSS }} />
         <script dangerouslySetInnerHTML={{ __html: paletteBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: readerBootstrap }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLdString }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLdString }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: professionalServiceJsonLdString }} />

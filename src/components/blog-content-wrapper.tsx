@@ -1,286 +1,116 @@
-"use client";
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, ChevronDown, Headphones, List, Minimize, Scan } from 'lucide-react';
+import type { BlogFrontmatter, Heading } from '@/types/blog';
+import BlogArticleBody from './blog-interactive';
+import BlogShareButton from './blog-share-button';
+import CopyMarkdownButton from './copy-markdown-button';
+import { BlogBackButton, BlogCoverImage, BlogHeader } from './blog-page-wrapper';
+import { ReaderDialog, ReaderSettings } from './reader-settings';
+import TableOfContents from './table-of-contents';
+import { readingStart, useReaderPosition } from './reader-position';
+import ArticleListener from './article-listener';
 
-import { useState, createContext, useContext, useRef, useEffect } from "react";
-import { Minus, Plus, Check, CaseSensitive } from "lucide-react";
-import { Inter, JetBrains_Mono } from "@/lib/fonts";
-import ThemeSwitcher from "./theme-switcher";
+export function Tooltip({ children, content, orientation }: {
+  children: ReactNode; content: string; orientation?: 'horizontal' | 'vertical';
+}) {
+  return (
+    <div className="relative flex items-center justify-center">
+      {children}
+      <span className={`reader-hint ${orientation === 'vertical' ? 'left-full ml-2' : 'bottom-full mb-2'}`}>{content}</span>
+    </div>
+  );
+}
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
-
-type FontType = 'standard' | 'mono' | 'inter';
-
-// Context
-const BlogContext = createContext<{
-  fontSize: number;
-  setFontSize: React.Dispatch<React.SetStateAction<number>>;
-  fontType: FontType;
-  setFontType: React.Dispatch<React.SetStateAction<FontType>>;
-} | null>(null);
-
-export function useBlogContext() {
-  const context = useContext(BlogContext);
-  if (!context) {
-    throw new Error("useBlogContext must be used within a BlogProvider");
+export default function BlogReader({ slug, frontmatter, html, headings, children }: {
+  slug: string; frontmatter: BlogFrontmatter; html: string; headings: Heading[]; children: ReactNode;
+}) {
+  const [panel, setPanel] = useState<'contents' | 'settings'>();
+  const [focus, setFocus] = useState(false);
+  const [listen, setListen] = useState(false);
+  const { bar, active, percent, saved, resume, forget } = useReaderPosition(slug, headings);
+  const remaining = percent === 100 ? 'Finished' : `${Math.ceil(parseInt(frontmatter.readingTime) * (100 - percent) / 100)} min left`;
+  const current = headings.find(h => h.id === active);
+  const contents = { headings, active, remaining };
+  const exit = useRef<HTMLButtonElement>(null);
+  const focusButton = useRef<HTMLButtonElement>(null);
+  const anchor = useRef<{ el: Element; offset: number } | null>(null);
+  function toggleFocus() {
+    const article = document.querySelector('.blog-content')!;
+    const start = readingStart();
+    const el = Array.from(article.querySelectorAll('.prose > *')).find(node => node.getBoundingClientRect().bottom > start) ?? article;
+    anchor.current = { el, offset: el.getBoundingClientRect().top - start };
+    setFocus(value => !value);
   }
-  return context;
-}
-
-// Provider - defaults to Inter for optimal blog readability
-export function BlogProvider({ children }: { children: React.ReactNode }) {
-  const [fontSize, setFontSize] = useState(18);
-  // Default to 'inter' for best long-form reading experience
-  const [fontType, setFontType] = useState<FontType>('inter');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (window.innerWidth < 640) {
-        setFontSize(16);
-      }
+  useLayoutEffect(() => {
+    if (anchor.current) {
+      const { el, offset } = anchor.current;
+      if (window.scrollY === 0 || offset > innerHeight / 2) window.scrollTo({ top: 0, behavior: 'instant' });
+      else window.scrollBy({ top: el.getBoundingClientRect().top - readingStart() - offset, behavior: 'instant' });
+      (focus ? exit : focusButton).current?.focus({ preventScroll: true });
+      anchor.current = null;
     }
-  }, []);
-
-  return (
-    <BlogContext.Provider value={{ fontSize, setFontSize, fontType, setFontType }}>
-      {children}
-    </BlogContext.Provider>
-  );
-}
-
-// Font Wrapper Component (Applies Font Family to Headings, Metadata, Content, etc.)
-export function BlogFontWrapper({ children }: { children: React.ReactNode }) {
-  const { fontType } = useBlogContext();
-
-  // Get font class and inline style based on selected font type
-  const getFontStyles = () => {
-    switch (fontType) {
-      case 'mono':
-        return { 
-          className: jetbrainsMono.className,
-          style: { fontFamily: 'var(--font-jetbrains-mono), monospace' }
-        };
-      case 'inter':
-        return { 
-          className: inter.className,
-          style: { fontFamily: `${inter.style.fontFamily}, system-ui, sans-serif` }
-        };
-      default: // 'standard' - Geist Sans
-        return { 
-          className: '',
-          style: { fontFamily: 'var(--font-geist-sans), system-ui, sans-serif' }
-        };
+    if (!focus) return;
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) toggleFocus();
     }
-  };
-
-  const { className, style } = getFontStyles();
-
-  return (
-    <div className={`blog-font-wrapper ${className}`} style={style}>
-      {children}
-    </div>
-  );
-}
-
-// Tooltip Component
-export function Tooltip({ 
-  children, 
-  content, 
-  orientation = 'horizontal' 
-}: { 
-  children: React.ReactNode; 
-  content: string; 
-  orientation?: 'horizontal' | 'vertical' 
-}) {
-  
-  return (
-    <div className="group relative flex items-center justify-center">
-      {children}
-      <span className={`reader-hint ${
-        orientation === 'vertical' ? 'left-full ml-2' : 'bottom-full mb-2'
-      }`}>
-        {content}
-      </span>
-    </div>
-  );
-}
-
-// Font Switcher Component
-export function BlogFontControls({ orientation = 'horizontal', openDirection = 'down' }: { orientation?: 'horizontal' | 'vertical'; openDirection?: 'up' | 'down' }) {
-  const { fontType, setFontType } = useBlogContext();
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const isVertical = orientation === 'vertical';
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const fonts: { type: FontType; label: string; className?: string }[] = [
-    { type: 'inter', label: 'Inter', className: inter.className },
-    { type: 'standard', label: 'Geist Sans' },
-    { type: 'mono', label: 'JetBrains', className: jetbrainsMono.className },
-  ];
-
-  const getDropdownPosition = () => {
-    if (isVertical) return 'left-full top-0 ml-2';
-    if (openDirection === 'up') return 'bottom-full left-0 mb-2';
-    return 'top-full left-0 mt-2';
-  };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [focus]);
 
   return (
-    <div className="relative" ref={menuRef} onKeyDown={event => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        menuRef.current?.querySelector("button")?.focus();
-      }
-    }}>
-      <Tooltip content="Change Font" orientation={orientation}>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="story-button size-[38px]"
-          aria-expanded={isOpen}
-          aria-label="Change font"
-        >
-          <CaseSensitive size={20} />
-        </button>
-      </Tooltip>
-
-      {isOpen && (
-        <div className={`reader-fonts absolute w-40 rounded-lg z-50 ${getDropdownPosition()}`}>
-          <div className="p-1 flex flex-col gap-0.5">
-            {fonts.map((font) => (
-              <button
-                key={font.type}
-                onClick={() => {
-                  setFontType(font.type);
-                  setIsOpen(false);
-                }}
-                aria-pressed={fontType === font.type}
-                className="w-full flex items-center justify-between px-3 py-2 text-sm rounded-md"
-              >
-                <span className={font.className}>
-                  {font.label}
-                </span>
-                {fontType === font.type && <Check size={14} />}
-              </button>
-            ))}
-          </div>
+    <div className="story" data-focus={focus} data-listening={listen}>
+      <div className="read-line" ref={bar} aria-hidden style={{ transform: 'scaleX(0)' }} />
+      {focus && <div className="focus-bar">
+        <div role="group" aria-label="Focus controls">
+          <button className="focus-chapter" aria-label="Open contents" aria-haspopup="dialog" onClick={() => setPanel('contents')}>
+            <BookOpen size={18} /><span>{current?.text ?? 'Introduction'}</span><ChevronDown size={14} />
+          </button>
+          <span className="focus-progress">{percent}%<span> · {remaining}</span></span>
+          <button onClick={() => setPanel('settings')} aria-label="Reading preferences" title="Reading preferences">Aa</button>
+          <button aria-label={listen ? 'Stop listening' : 'Listen to article'} title="Listen to article" aria-pressed={listen} onClick={() => setListen(!listen)}>
+            <Headphones size={17} />
+          </button>
+          <button ref={exit} className="exit-focus" onClick={toggleFocus} aria-label="Exit focus" title="Exit focus (Esc)">
+            <Minimize size={16} /><span>Exit focus</span><kbd>Esc</kbd>
+          </button>
         </div>
-      )}
-    </div>
-  );
-}
-
-// Zoom Controls Component
-interface BlogZoomControlsProps {
-  orientation?: 'horizontal' | 'vertical';
-}
-
-export function BlogZoomControls({ orientation = 'horizontal' }: BlogZoomControlsProps) {
-  const { fontSize, setFontSize } = useBlogContext();
-  const isVertical = orientation === 'vertical';
-
-  return (
-    <div className={`reader-size flex items-center gap-1 rounded-lg p-1 ${
-      isVertical ? 'flex-col-reverse w-[38px]' : 'h-[38px]'
-    }`}>
-      <Tooltip content="Decrease Size" orientation={orientation}>
-        <button
-          onClick={() => setFontSize((s) => Math.max(s - 2, 14))}
-          className="p-1.5 rounded-md"
-          aria-label="Decrease font size"
-        >
-          <Minus size={16} />
-        </button>
-      </Tooltip>
-      
-      <Tooltip content="Reset Size" orientation={orientation}>
-        <button aria-label="Reset font size"
-          onClick={() => {
-            if (window.innerWidth < 640) setFontSize(16);
-            else setFontSize(18);
-          }}
-          className="text-xs font-medium font-mono p-1 rounded-md"
-        >
-          {fontSize}
-        </button>
-      </Tooltip>
-
-      <Tooltip content="Increase Size" orientation={orientation}>
-        <button
-          onClick={() => setFontSize((s) => Math.min(s + 2, 32))}
-          className="p-1.5 rounded-md"
-          aria-label="Increase font size"
-        >
-          <Plus size={16} />
-        </button>
-      </Tooltip>
-    </div>
-  );
-}
-
-export function BlogFloatingControls({ children }: { children: React.ReactNode }) {
-  
-  return (
-    <div className="reader-rail hidden xl:flex fixed left-4 2xl:left-8 top-1/2 -translate-y-1/2 z-50 flex-col items-center gap-3 p-2 rounded-2xl">
-      <ThemeSwitcher orientation="vertical" />
-      <div className="w-6 h-px bg-(--line)" />
-      <BlogFontControls orientation="vertical" />
-      <div className="w-6 h-px bg-(--line)" />
-      <BlogZoomControls orientation="vertical" />
-      <div className="w-6 h-px bg-(--line)" />
-      {children}
-    </div>
-  );
-}
-
-// Content Wrapper Component (Applies Size to Body Content only)
-export default function BlogContent({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { fontSize, fontType } = useBlogContext();
-
-  // Optical adjustment: Mono font is wider/larger, so we reduce the size slightly
-  const effectiveFontSize = fontType === 'mono' ? fontSize - 2 : fontSize;
-
-  // Get font family based on type
-  const getFontFamily = () => {
-    switch (fontType) {
-      case 'mono':
-        return 'var(--font-jetbrains-mono), monospace';
-      case 'inter':
-        return `${inter.style.fontFamily}, system-ui, sans-serif`;
-      default:
-        return 'var(--font-geist-sans), system-ui, sans-serif';
-    }
-  };
-
-  // Get font class
-  const getFontClass = () => {
-    if (fontType === 'mono') return jetbrainsMono.className;
-    if (fontType === 'inter') return inter.className;
-    return '';
-  };
-
-  return (
-    <div
-      className={`blog-content ${getFontClass()}`}
-      style={
-        {
-          "--blog-text-size": `${effectiveFontSize}px`,
-          fontFamily: getFontFamily(),
-        } as React.CSSProperties
-      }
-    >
-      {children}
+      </div>}
+      <article className="blog-font-wrapper">
+        <div className="wrap story-top">
+          <BlogBackButton href="/blogs" />
+          <CopyMarkdownButton slug={slug} frontmatter={frontmatter} />
+          <BlogShareButton article={frontmatter} />
+        </div>
+        <div className="wrap story-intro">
+          <BlogHeader {...frontmatter}>
+            <button className="listen-trigger" onClick={() => setListen(!listen)}><Headphones size={16} />{listen ? 'Stop listening' : 'Listen'}</button>
+          </BlogHeader>
+          {frontmatter.imageUrl && <BlogCoverImage src={frontmatter.imageUrl} alt={frontmatter.title} />}
+        </div>
+        {saved && <div className="resume-strip">
+          <BookOpen size={18} />
+          <span>{headings.find(h => h.id === saved.id)?.text ?? 'Introduction'} · {saved.percent}%</span>
+          <button onClick={resume}>Resume</button><button onClick={forget}>Start over</button>
+        </div>}
+        <div className="reader-layout">
+          <div className="reader-tools" role="group" aria-label="Reading tools">
+            <button className="index-trigger" onClick={() => setPanel('contents')} aria-label="Open contents" title="Open contents" aria-haspopup="dialog">
+              <List size={19} /><span>{current?.text ?? 'Contents'}</span><ChevronDown size={14} />
+            </button>
+            <span className="reader-progress">{percent}%<span> · {remaining}</span></span>
+            <button onClick={() => setPanel('settings')} aria-label="Reading preferences" title="Reading preferences" aria-haspopup="dialog">Aa</button>
+            <button ref={focusButton} onClick={toggleFocus} aria-label="Focus mode" title="Focus mode"><Scan size={19} /></button>
+            <button aria-label={listen ? 'Stop listening' : 'Listen to article'} title="Listen to article" aria-pressed={listen} onClick={() => setListen(!listen)}><Headphones size={18} /></button>
+          </div>
+          <div className="blog-content"><BlogArticleBody html={html} /></div>
+        </div>
+      </article>
+      {focus && <div className="focus-end"><button onClick={toggleFocus}><Minimize size={16} />Return to article</button></div>}
+      {panel && <ReaderDialog title={panel === 'settings' ? 'Reading preferences' : 'Contents'} kind={panel} close={() => setPanel(undefined)}>
+        {panel === 'settings' ? <ReaderSettings /> : <TableOfContents {...contents} close={() => setPanel(undefined)} />}
+      </ReaderDialog>}
+      {listen && <ArticleListener slug={slug} close={() => setListen(false)} />}
+      <div className="wrap story-end">{children}</div>
     </div>
   );
 }
