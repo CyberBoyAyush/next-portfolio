@@ -2,7 +2,6 @@ import { createServerFn } from '@tanstack/react-start';
 import { notFound } from '@tanstack/react-router';
 import { z } from 'zod';
 import { getAllBlogs, getBlogBySlug, getFeaturedBlogs, getRelatedBlogs } from '@/lib/blog';
-import { extractHeadings } from '@/lib/blog-utils';
 
 export const getFeaturedBlogsServer = createServerFn({ method: 'GET' }).handler(() =>
   getFeaturedBlogs().map(({ slug, frontmatter }) => ({ slug, frontmatter }))
@@ -19,7 +18,7 @@ export const getBlogPageDataServer = createServerFn({ method: 'GET' })
     if (!blog || blog.frontmatter.isHidden) throw notFound();
 
     const { compileBlogMarkdownToHtml } = await import('@/lib/blog-markdown.server');
-    const html = compileBlogMarkdownToHtml(blog.slug, blog.content);
+    const { html, headings } = await compileBlogMarkdownToHtml(blog.slug, blog.content);
 
     return {
       blog: {
@@ -32,7 +31,7 @@ export const getBlogPageDataServer = createServerFn({ method: 'GET' })
         slug,
         frontmatter,
       })),
-      headings: extractHeadings(blog.content),
+      headings,
     };
   });
 

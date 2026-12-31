@@ -15,3 +15,9 @@ export interface BlogPost {
   frontmatter: BlogFrontmatter;
   content: string;
 }
+
+export interface Heading {
+  id: string;
+  text: string;
+  level: number;
+}

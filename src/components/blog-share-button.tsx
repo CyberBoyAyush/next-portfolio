@@ -1,158 +1,69 @@
-"use client";
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy, Link2, Mail, Share2 } from 'lucide-react';
+import type { BlogFrontmatter } from '@/types/blog';
+import { XIcon, LinkedInIcon } from './brand-icons';
+import { ReaderDialog } from './reader-settings';
 
-import { useState, useEffect } from "react";
-import { Share2, X, Copy, Check, Link as LinkIcon } from "lucide-react";
-import { XIcon, LinkedInIcon } from "./brand-icons";
+function SharePanel({ article, url }: { article: BlogFrontmatter; url: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef(0);
+  const encoded = encodeURIComponent(url);
+  const title = encodeURIComponent(article.title);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-interface BlogShareButtonProps {
-  title: string;
-}
-
-export default function BlogShareButton({ title }: BlogShareButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [shareUrl, setShareUrl] = useState("");
-
-  useEffect(() => {
-    setShareUrl(window.location.href);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen]);
-
-  const handleCopy = async () => {
+  async function copy() {
+    clearTimeout(timer.current);
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy:", err);
+      await navigator.clipboard.writeText(url);
+      setStatus('copied');
+      timer.current = window.setTimeout(() => setStatus('idle'), 2200);
+    } catch {
+      input.current?.select();
+      setStatus('manual');
     }
-  };
-
-  const shareToTwitter = () => {
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-        title
-      )}&url=${encodeURIComponent(shareUrl)}`,
-      "_blank"
-    );
-  };
-
-  const shareToLinkedin = () => {
-    window.open(
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-        shareUrl
-      )}`,
-      "_blank"
-    );
-  };
+  }
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="story-button group gap-2 px-3 py-1.5 text-xs sm:text-sm font-medium"
-      >
-        <Share2 size={14} className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300" />
-        <span>Share</span>
-      </button>
-
-      {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-          <div
-            onClick={() => setIsOpen(false)}
-            className="absolute inset-0 backdrop-blur-sm bg-(--background)/80"
-          />
-
-          <div className="story-share enter" role="dialog" aria-modal="true" aria-label="Share article">
-            <div className="flex items-start justify-between px-6 py-5 border-b border-(--line)">
-              <div className="flex flex-col gap-1">
-                <span className="caption">Share article</span>
-                <h3 className="text-lg font-bold leading-snug line-clamp-2">
-                  {title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close share dialog"
-                className="story-subtle p-1.5 rounded-md ml-4"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={shareToTwitter}
-                  className="story-button flex-col gap-3 p-4 group"
-                >
-                  <XIcon size={22} className="group-hover:scale-110 transition-transform duration-300" />
-                  <span className="text-sm font-medium">
-                    X / Twitter
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={shareToLinkedin}
-                  className="story-button flex-col gap-3 p-4 group"
-                >
-                  <LinkedInIcon size={22} className="group-hover:scale-110 transition-transform duration-300" />
-                  <span className="text-sm font-medium">
-                    LinkedIn
-                  </span>
-                </button>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-(--line)" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-(--background) text-(--muted) px-2 font-medium tracking-wider">
-                    Or copy link
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative group/input">
-                <div className="share-url">
-                  <LinkIcon size={16} />
-                  <input
-                    type="text"
-                    value={shareUrl}
-                    readOnly
-                    aria-label="Article URL"
-                    className="min-w-0 flex-1 text-sm py-2"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    aria-label={copied ? "Link copied" : "Copy link"}
-                    className="story-button p-2.5"
-                  >
-                    {copied ? (
-                      <Check size={18} />
-                    ) : (
-                      <Copy size={18} />
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+      <div className="share-preview">
+        {article.imageUrl && <img src={article.imageUrl} alt="" width="1200" height="655" />}
+        <div>
+          <h2>{article.title}</h2>
+          <p>{article.author} · {article.readingTime}</p>
         </div>
-      )}
+      </div>
+      <div className="share-url">
+        <Link2 size={17} />
+        <input ref={input} value={url} readOnly aria-label="Article URL" onFocus={e => e.target.select()} />
+        <button onClick={copy} aria-live="polite">
+          {status === 'copied' ? <><Check size={16} />Copied</> : <><Copy size={15} />Copy link</>}
+        </button>
+      </div>
+      {status === 'manual' && <p className="share-help" role="status">Copy the selected link using your device’s copy command.</p>}
+      <div className="share-options">
+        <a href={`https://twitter.com/intent/tweet?text=${title}&url=${encoded}`} target="_blank" rel="noopener noreferrer">
+          <XIcon size={15} />Post on X
+        </a>
+        <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`} target="_blank" rel="noopener noreferrer">
+          <LinkedInIcon size={17} />LinkedIn
+        </a>
+        <a href={`mailto:?subject=${title}&body=${encoded}`}><Mail size={17} />Email</a>
+      </div>
+    </>
+  );
+}
+
+export default function BlogShareButton({ article }: { article: BlogFrontmatter }) {
+  const [url, setUrl] = useState('');
+  return (
+    <>
+      <button className="article-action share-trigger" aria-haspopup="dialog" onClick={() => setUrl(location.href)}>
+        <Share2 size={16} />Share
+      </button>
+      {url && <ReaderDialog title="Share article" kind="story-share" close={() => setUrl('')}>
+        <SharePanel article={article} url={url} />
+      </ReaderDialog>}
     </>
   );
 }
