@@ -160,7 +160,7 @@ export default function BlogComments({ slug }: BlogCommentsProps) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="comment-form mb-8 p-5 sm:p-8 rounded-xl enter"
+          className="comment-form rr-block mb-8 p-5 sm:p-8 rounded-xl enter"
         >
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-xl font-bold">

@@ -435,7 +435,7 @@ Please fill in all fields before sending.`;
   }, []);
 
   return (
-    <section id="contact" ref={sectionRef} className="wrap chapter terminal-contact">
+    <section id="contact" ref={sectionRef} className="wrap chapter terminal-contact rr-block">
       <div>
         <SectionHeading
           subtitle="Get In Touch"

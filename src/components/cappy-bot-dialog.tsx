@@ -44,7 +44,7 @@ export default function CappyBotDialog({ open, onClose }: { open: boolean; onClo
   if (!open) return null;
 
   return (
-    <section role="dialog" aria-label="CappyBot" className="chat">
+    <section role="dialog" aria-label="CappyBot" className="chat rr-block">
       <header>
         <img width="44" height="44" src="/images/cappy-avatar.webp" alt="" decoding="async" />
         <div><h2>CappyBot <Mark /></h2><span className="caption">Portfolio assistant</span></div>
