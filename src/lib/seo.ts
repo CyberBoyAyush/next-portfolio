@@ -6,8 +6,8 @@ import { siteUrl } from './site';
 
 export { siteUrl };
 export const siteName = 'Ayush Sharma Portfolio';
-export const defaultOgImage = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPlhi1W0hsc5pTOzgtJsIUQNxveLu9Gr6FBYjX';
-export const blogOgImage = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPpI4L2UUj5BXoEqJIk6cGWnQRgCupb9K7ijPt';
+export const defaultOgImage = `${siteUrl}/images/home-og.jpg?v=507c6013ee`;
+export const blogOgImage = `${siteUrl}/images/blogs-og.jpg?v=165016dad3`;
 // Clean, professional headshot — used in Founder Mode and as the canonical
 // SEO / OG / preload image. Founders want a clear, trustworthy face.
 export const heroProfileImage = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOAPWUHGCk89NTOdPBya4zEtewIFUr87S6hJn1Dq';
@@ -19,6 +19,17 @@ export const heroProfileImageEngineer = 'https://1kf0b6y5pd.ufs.sh/f/whL3sWlbNOA
 const ROOT_TITLE = 'Ayush Sharma | CTO at Kakiyo — 5M+ requests/day';
 const ROOT_DESCRIPTION = 'CTO at Kakiyo (kakiyo.com). 5M+ requests/day, 40M+ rows migrated Appwrite → PlanetScale, ~90% fewer errors, infra $1,200/mo → $200/mo. I still ship product end-to-end — MemContext, Zenox, Plnr. Tell me the outcome — I\'ll ship it.';
 const ROOT_TWITTER_DESCRIPTION = 'CTO at Kakiyo. 5M+ requests/day. 40M+ row migration, ~90% fewer errors, infra $1.2k/mo → $200/mo. Tell me the outcome — I\'ll ship it.';
+
+function shareImageMeta(image: string, alt: string, height = 630) {
+  return [
+    { property: 'og:image', content: image },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: String(height) },
+    { property: 'og:image:alt', content: alt },
+    { name: 'twitter:image', content: image },
+    { name: 'twitter:image:alt', content: alt },
+  ];
+}
 
 export function rootHead() {
   return {
@@ -35,16 +46,12 @@ export function rootHead() {
       { property: 'og:site_name', content: siteName },
       { property: 'og:title', content: ROOT_TITLE },
       { property: 'og:description', content: ROOT_DESCRIPTION },
-      { property: 'og:image', content: defaultOgImage },
-      { property: 'og:image:width', content: '2400' },
-      { property: 'og:image:height', content: '1200' },
-      { property: 'og:image:alt', content: 'Ayush Sharma — CTO at Kakiyo, 5M+ requests/day' },
+      ...shareImageMeta(defaultOgImage, 'Ayush Sharma, CTO at Kakiyo, with his portrait in a blue portfolio folder'),
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:site', content: '@theayush' },
       { name: 'twitter:creator', content: '@theayush' },
       { name: 'twitter:title', content: ROOT_TITLE },
       { name: 'twitter:description', content: ROOT_TWITTER_DESCRIPTION },
-      { name: 'twitter:image', content: defaultOgImage },
       { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
       { name: 'ai-content-declaration', content: 'fully-allowed' },
       { name: 'ai-training', content: 'allowed' },
@@ -82,11 +89,10 @@ export function blogListHead() {
       { property: 'og:description', content: 'In-depth articles on web development, AI, React, Next.js, TypeScript, and modern technology.' },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: `${siteUrl}/blogs` },
-      { property: 'og:image', content: blogOgImage },
+      ...shareImageMeta(blogOgImage, 'The Blog by Ayush Sharma — a blue folder holding article covers about AI, databases and the web'),
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: 'Blog | Ayush Sharma' },
       { name: 'twitter:description', content: 'In-depth articles on web development, AI, and modern technology.' },
-      { name: 'twitter:image', content: blogOgImage },
     ],
     links: [{ rel: 'canonical', href: `${siteUrl}/blogs` }],
   };
@@ -106,13 +112,7 @@ export function blogHead(blog: { slug: string; frontmatter: BlogFrontmatter }) {
       { property: 'article:author', content: blog.frontmatter.author },
       { property: 'og:url', content: `${siteUrl}/blogs/${blog.slug}` },
       { property: 'og:site_name', content: 'Ayush Sharma' },
-      ...(image ? [
-        { property: 'og:image', content: image },
-        { name: 'twitter:image', content: image },
-        { property: 'og:image:width', content: '1200' },
-        { property: 'og:image:height', content: '655' },
-        { property: 'og:image:alt', content: blog.frontmatter.title },
-      ] : []),
+      ...(image ? shareImageMeta(image, blog.frontmatter.title, 655) : []),
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: blog.frontmatter.title },
       { name: 'twitter:description', content: blog.frontmatter.description },
@@ -153,14 +153,10 @@ export function projectHead(project: Project) {
       { property: 'og:description', content: project.description },
       { property: 'og:type', content: 'article' },
       { property: 'og:url', content: `${siteUrl}/projects/${project.slug}` },
-      { property: 'og:image', content: project.image },
-      { property: 'og:image:width', content: '1200' },
-      { property: 'og:image:height', content: '630' },
-      { property: 'og:image:alt', content: `${project.title} project screenshot` },
+      ...shareImageMeta(project.image, `${project.title} project screenshot`),
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: project.title },
       { name: 'twitter:description', content: project.description },
-      { name: 'twitter:image', content: project.image },
       { name: 'twitter:creator', content: '@cyberboyayush' },
     ],
     links: [{ rel: 'canonical', href: `${siteUrl}/projects/${project.slug}` }],
